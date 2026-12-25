@@ -1,0 +1,71 @@
+/* Рисованный интерфейс «Орды». Рамки режет uikit.mjs (kit.css), здесь размеры и цвета. Тема: ?ui=a | b | c */
+@font-face { font-family: Ui; src: local("Riffic Bold"), local("Riffic-Bold"); }
+.kit { font-family: Ui, "Trebuchet MS", sans-serif; font-weight: 400; } .kit b, .kit .em, .kit h1, .kit h2, .kit .big, .kit #time, .kit #lv, .kit #kills b { font-weight: 400; }
+.ui-a { --gold: #d9a441; --panel: linear-gradient(#101d3af2, #0a1226f2); --fill: linear-gradient(#ff9a7e, #dc3b36 55%, #a4202c); --army: linear-gradient(#ffe9a0, #e39a1e); --soft: #d3e4ee; --title: #fff1c9; }
+.ui-b { --gold: #a58a62; --panel: linear-gradient(#33180ff2, #1a0a06f2); --fill: linear-gradient(#ffb03d, #e2461a 55%, #9c1f0c); --army: linear-gradient(#f4e6c2, #a88a58); --soft: #ead9c0; --title: #ffd9a0; }
+.ui-c { --gold: #ffc531; --panel: linear-gradient(#1c50d8f5, #0c2a92f5); --fill: linear-gradient(#a6ff5c, #38c516 55%, #1d8a0c); --army: linear-gradient(#ffef8a, #ff9d14); --soft: #dce8ff; --title: #fff; }
+.kit { --rim: 0 0 0 2px #0008, 0 0 0 4px var(--gold), 0 6px 16px #0009; }
+.kit #hp div, .kit #kills div, .kit #bossbar div, .kit #time, .kit h1.mid, .kit .card, .kit .sup, .kit .big, .kit #ups div, .kit #pause { position: relative; isolation: isolate; overflow: visible; background: none; box-shadow: none; }
+.kit #xp { height: 7px; }
+.kit #me { left: 46px; top: 50px; } .kit #face { width: 88px; height: 88px; position: relative; box-shadow: none; z-index: 2; } .kit #lv { left: 58px; top: 66px; z-index: 4; font-size: 19px; }
+.kit #who { display: none; } .kit #hp { width: 270px; padding: 0; margin-left: 48px; background: none; box-shadow: none; } .kit #hp div { height: 24px; margin: 0; } .kit #hp i, .kit #kills i, .kit #bossbar i { border-radius: 5px; } .kit #hp i { background: var(--fill); } .kit #hp span { line-height: 24px; font-size: 17px; }
+.kit #mid { top: 48px; } .kit #time { padding: 3px 30px 5px; min-width: 150px; font-size: 34px; color: var(--title); } .kit #time.boss { font-size: 22px; padding: 9px 26px; } .kit #wave { margin-top: 30px; font-size: 17px; color: var(--soft); } .kit #bossbar { top: 142px; width: 460px; } .kit #bossbar div { height: 26px; }
+.kit #right { top: 40px; right: 44px; gap: 40px; align-items: center; } .kit .plate { background: none; box-shadow: none; padding: 0; } .kit #kills { width: 190px; font-size: 0; position: relative; } .kit #kills div { height: 22px; margin: 0; } .kit #kills i { background: var(--army); } .kit #kills b { position: absolute; inset: 0; z-index: 3; text-align: center; font-size: 17px; line-height: 22px; } .kit #kills b::after { content: " орков"; } .kit #gm { font-size: 24px; margin-left: 8px; } .kit #gm img { width: 40px; height: 40px; } .kit #pause { width: 36px; height: 36px; padding: 0; border-radius: 4px; background: #0a1226; } .kit #pause::after { content: ""; display: block; width: 12px; height: 15px; margin: auto; border: solid #fff; border-width: 0 4px; }
+.kit #ups { left: 40px; bottom: 42px; gap: 34px; max-width: 520px; } .kit #ups div { width: 48px; height: 48px; } .kit #ups img { box-shadow: none; border-radius: 4px; } .kit #ups b { z-index: 3; right: -12px; bottom: -12px; font-size: 15px; }
+.kit .round { box-shadow: none; } .kit .round > * { z-index: 2; } .kit #swap { right: 62px; bottom: 62px; width: 118px; height: 118px; } .kit #swap b { font-size: 18px; bottom: 8px; } .kit #swap kbd { bottom: -34px; } .kit #sup { right: 262px; bottom: 74px; width: 78px; height: 78px; border-radius: 6px; } .kit #sup u { border-radius: 6px; } .kit #sup kbd { bottom: -26px; }
+
+.kit #nudge, .kit #teach { bottom: 250px; } .kit.tut #swap { box-shadow: 0 0 60px 30px var(--c), 0 0 0 200vmax #040a128c; }
+.kit #streak b { font-size: 60px; }
+.kit .box { width: min(960px, 100%); } .kit .box h1 { color: var(--title); } .kit .box h1.mid { display: inline-block; min-width: 300px; padding: 7px 34px 9px; margin: 44px 0 46px; font-size: 40px; -webkit-text-stroke: 0; text-shadow: 0 3px 4px #000a; } .kit .box p, .kit .card span, .kit .sup span, .kit .opt span:not(.em), .kit .sum { color: var(--soft); font-family: "Trebuchet MS", sans-serif; font-weight: 600; } .kit .box p.lead { font-family: inherit; font-weight: 400; font-size: 21px; } .kit .bar .em, .kit .goals { font-size: 18px; }
+.kit .cards, .kit .supers { width: min(790px, 84%); margin: 74px auto 60px; gap: 96px; } .kit .supers { margin: 62px auto 56px; gap: 100px; } .kit .card { min-height: 290px; padding: 8px 2px 14px; } .kit .sup { min-height: 236px; padding: 4px 0 6px; } .kit .card .ic { width: 104px; height: 104px; } .kit .sup .ic { width: 84px; height: 84px; } .kit .ic { box-shadow: 0 0 0 3px var(--gold), 0 4px 10px #0009; border-radius: 10px; } .kit .card b, .kit .sup b { font-size: 22px; } .kit .sup b { font-size: 20px; } .kit .sup span { font-size: 14px; line-height: 1.2; } .kit .card kbd { bottom: -46px; z-index: 2; } .kit .sup.sel { filter: brightness(1.2) drop-shadow(0 0 14px var(--bolt)); } .kit .sup:not(.sel) { filter: brightness(.82); }
+.kit .big { min-width: 210px; padding: 12px 30px 15px; margin: 46px 40px 40px; font-size: 27px; color: #fff; text-shadow: 0 2px 3px #0009; } .kit .big.quiet::before { filter: grayscale(.85) brightness(.75); } .kit .acts { gap: 0 60px; } .kit .menu .big, .kit #over.menu .big { margin: 48px 0 44px; } .kit .row { margin-top: 0; }
+.kit .opt { box-shadow: var(--rim); } .kit .opt.sel { box-shadow: 0 0 0 2px #0008, 0 0 0 5px var(--bolt), 0 0 22px #ffd76a88; }
+.ui-c .box h1.mid, .ui-c #time { text-shadow: 0 2px 0 #0a1c66, 0 3px 6px #0008; } .ui-b .big { text-shadow: 0 2px 0 #5d1404, 0 3px 6px #0008; }
+.kit #right { top: 58px; } .kit #me { top: 56px; } .kit #mid { top: 52px; } .kit .card span, .kit .sup span { padding: 0 8px; } .kit .card .ic, .kit .sup .ic { margin-top: 6px; } .kit #over.menu { align-items: start; } .kit #over.menu .box h1 { font-size: 60px; }
+.kit .supers { margin-top: 48px; } .kit .menu h2 { margin: 10px 0 0; }
+@media (max-width: 1180px) { .kit #me, .kit #mid, .kit #right, .kit #ups, .kit .round, .kit #bossbar { zoom: .78; } }
+@media (max-width: 680px) { .kit #me, .kit #mid, .kit #right, .kit #ups, .kit .round, .kit #bossbar { zoom: .56; } }
+/* меню целиком в 800 px по высоте */
+.kit #over.menu { padding-top: 14px; } .kit #over.menu .box h1 { font-size: 52px; margin-top: -34px; } .kit #over.menu .bar { margin: 0; position: relative; z-index: 1; } .kit #over.menu .goals { margin-top: 8px; } .kit #over.menu .supers { margin: 40px auto 44px; } .kit #over.menu .big { margin: 36px 40px 28px; } .kit #over.menu .hint { margin-top: 2px; }
+.kit .sup em, .kit .opt em { display: inline-flex; align-items: center; gap: 6px; } .kit .em, .kit .sup em .em { margin: 0; padding: 0; color: var(--bolt); font-family: Ui, "Trebuchet MS", sans-serif; font-weight: 400; } .kit .bar .em { padding: 5px 14px 5px 8px; color: #fff; } .kit .opt span b { font-family: Ui, "Trebuchet MS", sans-serif; }
+.kit .big .em { color: #fff; }
+/* окна поверх боя */
+.kit .odds div { box-shadow: var(--rim); } .kit .odds b { font-size: 28px; } .kit .key { box-shadow: var(--rim); } .kit .drop img { box-shadow: 0 0 0 3px var(--gold), 0 0 34px #ffd76a88; } .kit .drop b { font-size: 18px; }
+@media (max-width: 680px) {
+  .kit #over.menu .box h1 { font-size: 40px; margin-top: -30px; } .kit .box h1.mid { font-size: 27px; min-width: 200px; padding: 6px 20px 8px; margin: 30px 0 34px; } .kit .box p.lead { font-size: 17px; } .kit #over.menu .goals { font-size: 14px; gap: 2px 14px; }
+  .kit .cards, .kit .supers, .kit #over.menu .supers { width: 88%; grid-template-columns: 1fr; gap: 34px; margin: 30px auto 34px; } .kit .card, .kit .sup { min-height: 88px; padding: 4px 2px; align-content: center; background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 2px #0008, 0 0 0 5px var(--gold), 0 6px 16px #0009; } .kit .cards, .kit .supers, .kit #over.menu .supers { gap: 18px; width: 94%; }
+  .kit .card::before, .kit .sup::before { display: none; } .kit .card, .kit .sup { padding: 10px 12px; } .kit .card .ic, .kit .sup .ic { width: 66px; height: 66px; margin: 0; } .kit .card b, .kit .sup b { font-size: 19px; } .kit .card span, .kit .sup span { padding: 0; } .kit .card u { padding-top: 4px; }
+  .kit .big, .kit #over.menu .big { font-size: 22px; min-width: 180px; margin: 30px 30px 24px; } .kit .acts { gap: 0; }
+}
+.kit #bossbar i { background: linear-gradient(#ff9a7e, #dc3b36 55%, #a4202c); } .kit #kills b::after { content: none; } .kit #kills b::before { content: "Орков: "; }
+/* телефон: здоровье и счёт в первой строке, таймер под ними, «В бой» всегда под рукой */
+@media (max-width: 680px) {
+  .kit #hp { width: 200px; } .kit #right { flex-direction: row; } .kit #right .plate { padding: 0; } .kit #kills { width: 150px; } .kit #kills b { font-size: 16px; } .kit #mid { top: 158px; } .kit #bossbar { top: 262px; } .kit #big { top: 27%; } .kit .box h1.mid { font-size: 23px; }
+  .kit #over.menu #go, .kit #over.menu #open, .kit #over.menu #buy { position: sticky; bottom: 26px; z-index: 3; }
+}
+@media (max-width: 680px) { .kit #over.menu .box h1 { margin-top: 8px; } .kit #right { top: 80px; } }
+/* уцелевший лес под счётчиком орков */
+.kit #right { align-items: flex-start; } .kit .col { display: grid; gap: 26px; } .kit #forest { position: relative; width: 190px; font-size: 0; } .kit #forest div { position: relative; isolation: isolate; height: 22px; } .kit #forest i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(#a6ff5c, #38a516); transition: width .3s; } .kit #forest.low i { background: linear-gradient(#ffb03d, #e2461a); } .kit #forest b { position: absolute; inset: 0; z-index: 3; text-align: center; font-size: 15px; line-height: 22px; } .kit #forest.fire b { color: #ffd76a; }
+.kit #gm, .kit #pause { margin-top: -8px; } .kit #toast { max-width: 90vw; text-align: center; }
+@media (max-width: 680px) { .kit #forest { width: 150px; } .kit #forest b { font-size: 14px; } .kit #mid { top: 190px; } .kit #bossbar { top: 288px; } }
+/* окно средней ширины: лента таймера уходит под полосы, чтобы не закрывать здоровье */
+@media (min-width: 681px) and (max-width: 1000px) { .kit #mid { top: 150px; } }
+@media (min-width: 681px) and (max-width: 1000px) { .kit #bossbar { top: 290px; } }
+
+/* сюжетный забег внутри «Песни»: изумрудов нет, а в первом бою нет и пожара */
+.calm #forest, .tale #gm { display: none; }
+/* капкан: полоса замка — ледяная, на круглой кнопке — картинка разряда */
+.trapm #lv, .trapm #ups { display: none; } .trapm #swap { background-size: cover; background-position: 50%; } .kit.trapm #bossbar i { background: linear-gradient(#d9f7ff, #5cc3f2 55%, #2b86c9); } .trapm canvas { cursor: crosshair; } .trapm #toast { top: auto; bottom: 12%; width: max-content; max-width: min(560px, 62vw); }
+.kit.trapm #bossbar { margin-top: 34px; }
+/* погоня: здоровья, уровня и счёта орков нет; полоса пути и подпись — внизу слева, чтобы не закрывать великана */
+.runm #me, .runm #ups, .runm #kills, .runm #xp, .runm #streak, .runm #time { display: none; } .runm #swap { background-size: cover; background-position: 50%; }
+.kit.runm #mid { top: auto; bottom: max(74px, calc(env(safe-area-inset-bottom) + 60px)); left: 26px; transform: none; text-align: left; } .kit.runm #wave { margin: 0; font-size: 20px; }
+.kit.runm #bossbar { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); left: 40px; margin: 0; transform: none; width: min(420px, 50vw); } .kit.runm #bossbar i { background: linear-gradient(#ffe9a8, #ffc24a 55%, #c97f1d); }
+.runm #toast { top: auto; bottom: 122px; left: 22px; transform: none; max-width: min(400px, 58vw); text-align: left; } .runm #big { top: 58%; }
+@media (max-width: 680px) { .runm #toast { top: 12px; bottom: auto; max-width: 66vw; font-size: 15px; } }
+
+/* первый экран: за что платят */
+.pays { list-style: none; margin: 10px auto; padding: 0; max-width: 680px; text-align: left; } .pays li { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #0b1836d9; margin: 6px 0; } .pays img { width: 56px; height: 56px; object-fit: contain; border-radius: 8px; } .pays div b { display: block; font-size: 19px; } .pays div span { font: 15px/1.35 system-ui, sans-serif; } .pays em { font-style: normal; white-space: nowrap; } .pays .em img { width: 22px; height: 22px; }
+.pay p { max-width: 680px; margin-left: auto; margin-right: auto; }
+@media (max-width: 680px) { .pays li { grid-template-columns: 42px 1fr; } .pays img { width: 42px; height: 42px; } .pays em { grid-column: 2; } }
+.kit #over.menu.pay .box h1 { margin-top: 0; }

@@ -357,7 +357,7 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
       case 'gem': GP = vt - GT < 0.5 ? Math.min(1, GP + 0.035) : 0; GT = vt; snd('tap', 0.2, 0.04, 1.2 + GP); puff(S.hero.x, 1.2, S.hero.z, [0.3, 0.7, 1], 1, 1.2); break;
       case 'em': snd('card', 0.5, 0); nums.push({ x: S.hero.x, y: 2.6, z: S.hero.z, n: '+' + e.n, t: 0, s: 26, c: '#7dff8a' }); break;
       case 'magnet': snd('up', 0.5, 0, 1.4); rings.push({ x: S.hero.x, z: S.hero.z, r: 13, c: [0.4, 0.8, 1], t: 0, d: 0.6 }); break;
-      case 'van': big('Орочий караван!', '#ffd76a'); snd('enemy', 0.8, 0, 0.75); snd('card', 0.8, 0, 0.7); setTimeout(() => U.bark('twin', 'van', 'mate'), 900); break;
+      case 'van': big('Орочий караван!', '#ffd76a'); snd('enemy', 0.8, 0, 0.75); snd('card', 0.8, 0, 0.7); setTimeout(() => U.vanBark(Q.has('van')), 900); break;
       case 'vanAlarm': snd('enemy', 0.6, 0, 1.1); U.bark('orc', 'vanOrc', S.E.find((q) => q.pull)); break;
       case 'vanStop': big('Телега стоит!', '#ffd76a'); snd('block', 0.7, 0, 0.8); shake = Math.max(shake, 0.4); U.bark('twin', 'vanStop', 'mate'); break;
       case 'vanLoot': WAIT = { t: 1, got: e.got }; wreck(e); break; // сначала крушение, потом сундук

@@ -179,9 +179,13 @@
     const sp = WHO[kind], twin = slot === 'twin', name = !twin ? sp : sp !== 'both' ? sp : (who === 'hero') === (api.S.act === 'krista') ? 'Krista' : 'Lars'; if (twin) who = name.toLowerCase();
     if (!api.head(at(who))) return; // говорящего не видно или его уже нет
     const l = SAY[kind].filter((s) => !said.has(s) && !(TALE && s.startsWith('ОТДАЙ'))); if (!l.length) return;
-    const s = l[Math.floor(Math.random() * l.length)], sec = api.voice(name, s, kind === 'giant' ? 0.82 : 1); said.add(s); b.el.textContent = s; b.voiced = sec > 0; b.t = b.voiced ? sec + 0.35 : 1.5 + s.length * 0.045; b.cd = Math.max(b.t + 2, twin ? 8 : 6); b.who = who;
+    const s = l[Math.floor(Math.random() * l.length)], sec = api.voice(name, s, kind === 'giant' ? 0.82 : 1); said.add(s); b.el.textContent = s; b.voiced = sec > 0; b.t = b.voiced ? sec + 0.35 : 1.5 + s.length * 0.045; b.cd = Math.max(b.t + 2, twin ? 8 : 6); b.who = who; return true;
   }
+  /** Самый первый караван игрока всегда встречает Ларс: ждёт, пока освободится голос, и говорит без очереди */
+  let first = 0;
+  const vanBark = (again) => { if (M.van && !again) return bark('twin', 'van', 'mate'); first = 8; };
   function bubbles(dt) {
+    if (first > 0) { first -= dt; if (!api.S.van) first = 0; else if (B.twin.t <= 0 && !api.busy()) { B.twin.cd = 0; if (bark('twin', 'vanFirst', 'lars')) { first = 0; M.van = 1; save(); } } }
     for (const b of Object.values(B)) {
       b.cd -= dt; let p = null;
       if (b.t > 0) { b.t -= dt; p = api.head(at(b.who), b.voiced); if (p && at(b.who) === 'hero' && !api.S.run) p[1] -= 20; if (p) b.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; else if (!b.voiced) b.t = 0; }
@@ -190,5 +194,5 @@
     if (hold && (hold.t -= dt) <= 0) hold = null; else if (hold && !api.busy()) { const h = hold; hold = null; bark(h.slot, h.kind, h.who); }
   }
   const fireTip = () => { if (M.fireTip) return; M.fireTip = 1; save(); say('Молния подожгла сухое дерево. Подойдите к нему Кристой, и она потушит огонь.', 6); };
-  globalThis.HordeUI = { fireTip, trapTip, runTip, tale: (t) => { TALE = t; document.body.classList.toggle('trapm', t.scene === 'trap'); document.body.classList.toggle('runm', t.scene === 'run'); document.body.classList.toggle('calm', !t.fire); said.clear(); document.body.classList.add('tale'); hide(); }, init: (a) => { api = a; }, used: (k) => { if (!M.own[k]) { M.tried[k] = 1; save(); } }, M, menu, intro, level, pick, pause, resume, lose, result, chest, hud, tutor, taught, bark, say, hide, clear: (cd = 3) => { for (const b of Object.values(B)) { b.t = 0; b.cd = cd; } hold = null; idle = 0; } };
+  globalThis.HordeUI = { vanBark, fireTip, trapTip, runTip, tale: (t) => { TALE = t; document.body.classList.toggle('trapm', t.scene === 'trap'); document.body.classList.toggle('runm', t.scene === 'run'); document.body.classList.toggle('calm', !t.fire); said.clear(); document.body.classList.add('tale'); hide(); }, init: (a) => { api = a; }, used: (k) => { if (!M.own[k]) { M.tried[k] = 1; save(); } }, M, menu, intro, level, pick, pause, resume, lose, result, chest, hud, tutor, taught, bark, say, hide, clear: (cd = 3) => { for (const b of Object.values(B)) { b.t = 0; b.cd = cd; } hold = null; idle = 0; } };
 })();

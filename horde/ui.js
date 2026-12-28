@@ -104,17 +104,22 @@
 
   // ---------- экран боя ----------
   const old = new Map(), set = (q, k, v) => { const id = q + k; if (old.get(id) === v) return; old.set(id, v); const e = $(q); if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k[0] === '.') e.classList.toggle(k.slice(1), v); else e.style.setProperty(k, v); };
-  let idle = 0;
+  let idle = 0, seen = '', was = ['', {}];
   function hud(S, dt) {
     const b = S.boss || S.chief, left = Math.max(0, (S.tale ? S.tale.time : H.BOSS_AT) - S.t), t = Math.ceil(b ? S.t : left), o = S.act === 'krista' ? 'lars' : 'krista', hp = S.hero.hp / S.hero.max, busy = S.done || !dt;
     set('#time', 'text', b ? (S.tale && !S.tale.fire ? 'Командир дозора' : 'Бой с шаманом') : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`); set('#time', '.boss', !!b); set('#wave', 'text', b ? '' : S.tale ? (S.tale.fire ? 'Близко шаман' : 'Продержитесь') : `Волна ${S.wave} из 3`);
-    set('#lv', 'text', S.lv); set('#xp i', 'width', (S.xp / S.need * 100).toFixed(1) + '%');
+    set('#lv', 'text', `Уровень ${S.lv}`); set('#xp i', 'width', (S.xp / S.need * 100).toFixed(1) + '%');
     set('#kills b', 'text', S.kills); set('#kills i', 'width', Math.min(100, S.kills / H.ARMY * 100).toFixed(1) + '%'); set('#ems', 'text', S.em); { const f = Math.round(H.forest(S) * 100), n = S.fires.length; set('#forest b', 'text', n ? `Лес: ${f}% · горит ${n}` : `Лес: ${f}%`); set('#forest i', 'width', f + '%'); set('#forest', '.low', f < 50); set('#forest', '.fire', n > 0); }
-    set('#hp i', 'width', (hp * 100).toFixed(1) + '%'); set('#hp span', 'text', `${Math.ceil(S.hero.hp)} из ${S.hero.max}`); set('#who', 'text', NAME[S.act]); set('#face', 'background-image', `url(${S.act}.webp)`); set('#me', '--c', COL[S.act]);
+    { const p = S.run ? null : api.head('hero'); if (p) $('#hh').style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; set('#hh', '.on', !!p); set('#hh', '.low', hp < 0.35); set('#hh i', 'width', (hp * 100).toFixed(1) + '%'); set('#hh span', 'text', Math.ceil(S.hero.hp)); }
     set('#bossbar', 'display', b ? 'block' : 'none'); if (b) set('#bossbar i', 'width', Math.max(0, b.hp / b.max * 100).toFixed(1) + '%');
     set('#swap', '--p', Math.round(S.swapT / H.SWAP_CD * 100)); set('#swap', '.ready', !S.swapT); set('#swap', '--c', COL[o]); set('#swap', 'background-image', `url(${o}.webp)`); set('#swap b', 'text', NAME[o]);
     set('#sup', 'display', S.sup || S.frontT > 0 || S.pairT > 0 ? 'block' : 'none'); if (S.sup || S.pairT > 0) set('#sup', 'background-image', `url(sk_${S.sup || 'pair'}.webp)`); set('#sup', '.run', !S.sup); if (S.frontT > 0 || S.pairT > 0) set('#sup', '--p', Math.round(100 - (S.frontT / 10 + S.pairT / 12) * 100)); else set('#sup', '--p', 0);
-    set('#ups', 'html', Object.entries(S.up).map(([k, n]) => `<div><img src="sk_${k}.webp" alt="${H.CARDS[k].name}"><b>${n}</b></div>`).join(''));
+    // умения веером: свои у того, кто в бою, снаружи общие; новое подпрыгивает, при смене веер раскрывается заново
+    const key = S.act + JSON.stringify(S.up); if (seen !== key) {
+      const [a0, o0] = was, own = (w) => Object.keys(H.CARDS).filter((k) => H.CARDS[k].who === w && k !== 'heal' && S.up[k]); seen = key; was = [S.act, { ...S.up }];
+      const pic = (w) => own(w).map((k, i) => `<div class="${w} ${S.up[k] > (o0[k] || 0) ? 'new' : a0 !== S.act && w !== 'both' ? 'in' : ''}" style="--i:${i};animation-delay:${a0 !== S.act ? i * 50 : 0}ms"><img src="sk_${k}.webp" alt="${H.CARDS[k].name}"><em>${S.up[k]}</em></div>`).join('');
+      $('#fan').innerHTML = pic(S.act) + pic('both');
+    }
     set('#streak', '.on', S.streak >= 15); if (S.streak >= 15) set('#streak b', 'text', S.streak);
     const near = S.E.reduce((n, e) => n + (!e.frozen && (e.x - S.hero.x) ** 2 + (e.z - S.hero.z) ** 2 < 30 ? 1 : 0), 0); set('#press', 'opacity', (Math.min(0.75, near / 34) * 0.8 + (hp < 0.35 ? 0.35 : 0)).toFixed(2)); set('#press', '.low', hp < 0.35);
     if (S.trap) { // капкан: полоса — замок, круглая кнопка — разряд по всему кругу
@@ -164,7 +169,7 @@
   function bubbles(dt) {
     for (const b of Object.values(B)) {
       b.cd -= dt; let p = null;
-      if (b.t > 0) { b.t -= dt; p = api.head(at(b.who), b.voiced); if (p) b.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; else if (!b.voiced) b.t = 0; }
+      if (b.t > 0) { b.t -= dt; p = api.head(at(b.who), b.voiced); if (p && at(b.who) === 'hero' && !api.S.run) p[1] -= 34; if (p) b.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; else if (!b.voiced) b.t = 0; }
       b.el.classList.toggle('on', b.t > 0 && !!p);
     }
     if (hold && (hold.t -= dt) <= 0) hold = null; else if (hold && !api.busy()) { const h = hold; hold = null; bark(h.slot, h.kind, h.who); }

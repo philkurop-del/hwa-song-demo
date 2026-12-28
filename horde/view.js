@@ -176,7 +176,7 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     for (const e of dead) list.push([e.z, 2, e]);
     const tw = [['krista', S.act === 'krista' ? h : S.mate], ['lars', S.act === 'lars' ? h : S.mate]];
     for (const [w, p] of tw) { list.push([p.z, 3, w, p]); flat('shadow', p.x, p.z, 0.95, one, 0.8); if (w === S.act) flat('ring', p.x, p.z, 1.15, w === 'krista' ? [0.5, 0.9, 1] : [1, 0.85, 0.4], 0.85, 1); }
-    for (const g of S.gems) { if (g.em || g.mag) { ball('glow', g.x, 0.7, g.z, 1, g.em ? [0.2, 1, 0.3] : [1, 0.4, 0.4], 0.6, 1); ball(g.em ? 'l_gem' : 'mag', g.x, 0.75 + Math.sin(vt * 4 + g.x) * 0.12, g.z, 0.62, one, 1); continue; } ball('glow', g.x, 0.35, g.z, 0.5, g.heal ? [1, 0.3, 0.3] : [0.2, 0.6, 1], 0.4, 1); ball(g.heal ? 'heart' : 'gem', g.x, 0.42 + Math.sin(vt * 4 + g.x) * 0.08, g.z, g.v > 1 ? 0.5 : g.heal ? 0.42 : 0.26, one, 1); }
+    for (const g of S.gems) { if (g.w > 0) { const k = Math.min(1, (g.w0 - g.w) / 0.75), x = g.ox + (g.x - g.ox) * k, z = g.oz + (g.z - g.oz) * k, y = 0.75 + Math.sin(k * 3.14) * 3.4; ball('glow', x, y, z, 1, g.em ? [0.2, 1, 0.3] : [1, 0.3, 0.3], 0.7, 1); ball(g.em ? 'l_gem' : 'heart', x, y, z, 0.62, one, 1); continue; } if (g.em || g.mag) { ball('glow', g.x, 0.7, g.z, 1, g.em ? [0.2, 1, 0.3] : [1, 0.4, 0.4], 0.6, 1); ball(g.em ? 'l_gem' : 'mag', g.x, 0.75 + Math.sin(vt * 4 + g.x) * 0.12, g.z, 0.62, one, 1); continue; } ball('glow', g.x, 0.35, g.z, 0.5, g.heal ? [1, 0.3, 0.3] : [0.2, 0.6, 1], 0.4, 1); ball(g.heal ? 'heart' : 'gem', g.x, 0.42 + Math.sin(vt * 4 + g.x) * 0.08, g.z, g.v > 1 ? 0.5 : g.heal ? 0.42 : 0.26, one, 1); }
     if (S.trap) camp(dt, late0); if (S.run) chase(dt, list, late0);
     for (const q of scorch) { q.t += dt; flat('shadow', q.x, q.z, q.r, one, 0.85 * Math.min(1, 2 - 2 * q.t / q.d)); if (q.t < 1.2) flat('glow', q.x, q.z, q.r * 0.6, [0.9, 0.45, 0.15], 0.7 * (1 - q.t / 1.2), 1); } keep(scorch);
     for (const q of flares) { q.t += dt; flat('glow', q.x, q.z, q.r, q.c, 0.8 * (1 - q.t / q.d), 1); } keep(flares);
@@ -199,7 +199,7 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
         if (seen(e.x, e.z)) { const id = R3.add(name, l, e.x + melt, 0, e.z, l.a, e.size, lit(e.x, e.z).map((q, i) => q * SKIN[e.type][i]), 1, e.flash > 0 ? 0.4 : fz ? -0.82 : e.chill ? -0.35 : 0, road && e.pull ? null : arms(e)); if (e.type === 'boss') late.push([...R3.hand(id, 'shaman', 0.6), 0.9 + Math.sin(vt * 6) * 0.12, [0.4, 1, 0.15], 0.8]); }
         if (e.wet > 0 && !fz && hash(e.id, Math.floor(vt * 6)) < 0.25) late.push([e.x + hash(e.id, vt) - 0.5, 0.3 + hash(vt, e.id), e.z, 0.1, [0.4, 0.8, 1], 0.9]);
       } else if (it[1] === 2) { const e = it[2], t = e.dt / DIE, l = LOOK.get(e.src) || gait(e, WHO[e.type], e.size, 0, 0), k = Math.min(1, t * 1.9); if (seen(e.x, e.z)) R3.add(WHO[e.type], l, e.x + e.kx * Math.min(1, t * 2), 0, e.z + e.kz * Math.min(1, t * 2), l.a, e.size, lit(e.x, e.z).map((q, i) => q * SKIN[e.type][i]), Math.min(1, (1 - t) * 2.5), e.dt < 0.08 ? 0.4 : 0, arms(e), Math.pow(k, 1.6)); }
-      else { const w = it[2], p = it[3], act = w === S.act, hu = act && S.hurtT > 0.2, s = ACT[w], sz = (act ? 2.75 : 2.55) * (S.run ? 1.2 : 1), T0 = s.f ? 0.8 : 0.52, l = gait(p, w, sz, s.t < T0 && (s.f || p.move < 0.2) ? s.a : undefined, dt);
+      else { const w = it[2], p = it[3], act = w === S.act, hu = act && S.hurtT > 0.2 && !WAIT, s = ACT[w], sz = (act ? 2.75 : 2.55) * (S.run ? 1.2 : 1), T0 = s.f ? 0.8 : 0.52, l = gait(p, w, sz, s.t < T0 && (s.f || p.move < 0.2) ? s.a : undefined, dt);
         l.at = s.t < T0 ? s.t / T0 : -1; l.tw = toward(l.tw, s.t < T0 && !s.f ? clamp(turn(s.a - l.a), -1.2, 1.2) : 0, dt * 14); l.both = toward(l.both, s.f && s.t < T0 * 0.7 ? 1 : 0, dt * 12); const c = lit(p.x, p.z).map((q) => q * (act ? 1.14 : 0.97)), gone = w === 'lars' && l.at > 0.48 && l.at < 0.86;
         const id = R3.add(w, l, p.x, p.y || 0, p.z, l.a, sz, c, 1, hu && Math.sin(vt * 40) > 0 ? 0.45 : 0, w === 'krista' ? 'flail' : gone ? null : 'bolt'); if (id < 0) continue; if (act && S.E.length) ghosts.push({ id, c: w === 'krista' ? [0.6, 0.95, 1.15] : [1.1, 0.95, 0.65], a: 0.2 });
         if (w === 'krista') { for (const q of R3.chains(id, sz, dt, c)) late.push([...q, 0.42, [0.3, 0.75, 1], 0.55]); }
@@ -360,7 +360,7 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
       case 'van': big('Орочий караван!', '#ffd76a'); snd('enemy', 0.8, 0, 0.75); snd('card', 0.8, 0, 0.7); setTimeout(() => U.vanBark(Q.has('van')), 900); break;
       case 'vanAlarm': snd('enemy', 0.6, 0, 1.1); U.bark('orc', 'vanOrc', S.E.find((q) => q.pull)); break;
       case 'vanStop': big('Телега стоит!', '#ffd76a'); snd('block', 0.7, 0, 0.8); shake = Math.max(shake, 0.4); U.bark('twin', 'vanStop', 'mate'); break;
-      case 'vanLoot': WAIT = { t: 1, got: e.got }; wreck(e); break; // сначала крушение, потом сундук
+      case 'vanLoot': WAIT = { t: 3.5, got: e.got }; CALM = 14; slow = 0.9; wreck(e); break; // крушение и фонтан без окон, потом сундук
       case 'vanGone': U.bark('twin', 'vanGone', 'mate'); break;
       case 'chestNear': U.bark('twin', 'chest', 'mate'); break;
       case 'chest': OPEN = e.got; puff(e.x, 1, e.z, [1, 0.8, 0.3], 24, 5); break;
@@ -386,9 +386,9 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
       case 'done': setTimeout(end, S.done === 'win' ? 1100 : 700); slow = 0.7; snd(S.done, 0.8, 0); break;
     }
   }
-  let WAIT = null, OPEN = null, GP = 0, GT = 0, orcT = 9;
+  let WAIT = null, OPEN = null, HOLD = 0, CALM = 0, /* HOLD — пауза между окнами, CALM — сколько ещё после каравана держать эти паузы */ GP = 0, GT = 0, orcT = 9;
   const setMode = (m) => { mode = m; if (m === 'pause' || m === 'end' || m === 'menu') hush(); document.body.classList.toggle('fight', m !== 'menu'); };
-  function start(sup, boost, tale) { S = H.create((Date.now() & 0xffffff) + 1, tale); S.sup = sup; if (Q.has('van') && !tale) S.vanT = 3; if (boost) H.boost(S); cam.tx = cam.tz = undefined; OPEN = WAIT = null; for (const a of [parts, bolts, nums, dead, rings, flares, scorch, flying]) a.length = 0; gAt = -1; jawK = pulse = 0; inp.fire = false; inp.ax = inp.az = undefined; ptr = null; resize(); inp.swap = inp.sup = false; U.clear(); track('battle'); setMode('play'); if (boost) U.say('Усиление работает: три улучшения и дальний магнит'); }
+  function start(sup, boost, tale) { S = H.create((Date.now() & 0xffffff) + 1, tale); S.sup = sup; if (Q.has('van') && !tale) S.vanT = 3; if (boost) H.boost(S); cam.tx = cam.tz = undefined; OPEN = WAIT = null; HOLD = CALM = 0; for (const a of [parts, bolts, nums, dead, rings, flares, scorch, flying]) a.length = 0; gAt = -1; jawK = pulse = 0; inp.fire = false; inp.ax = inp.az = undefined; ptr = null; resize(); inp.swap = inp.sup = false; U.clear(); track('battle'); setMode('play'); if (boost) U.say('Усиление работает: три улучшения и дальний магнит'); }
   // «Песнь» открывает эту страницу во фрейме с ?tale и ждёт HORDE_TALE: start({ sfx, done(side, итог), ...правила tale из core.js })
   const tale = { ready: false, failed: false, start(o) { VOL = o.sfx ?? 1; VOV = o.voice ?? 1; onDuck = o.duck || null; U.tale({ fire: !!o.fire, scene: o.scene, done: (side, s) => o.done(side, { kills: s.kills, best: s.best, time: s.t, forest: Math.round(H.forest(s) * 100), way: s.run ? Math.round(s.run.k * 100) : 0 }) }); audio(); const { done, sfx, voice: _v, duck: _d, ...rules } = o; start(null, false, rules); U.clear(0); focus(); /* в сюжете первые фразы назначены по времени, паузу в начале не держим */ if (o.scene === 'run') { big('Беги!', '#ff8f78'); U.runTip(); setTimeout(() => U.bark('orc', 'giant', 'giant'), 2600); setTimeout(() => U.bark('twin', S.act === 'lars' ? 'runLars' : 'runKrista', 'mate'), 5200); }
     if (o.scene === 'trap') { U.trapTip(); setTimeout(() => U.bark('twin', S.act === 'lars' ? 'trapLars' : 'trapKrista', 'hero'), 700); setTimeout(() => U.bark('orc', 'trapOrc', S.E[0]), 3200); } if (o.fire) { if (o.duo) big('Вместе!', '#c8f3ff'); setTimeout(() => U.bark('twin', 'after', 'mate'), 1500); } } };
@@ -425,8 +425,8 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     if (mode === 'play' && raw < 0.06 && document.hasFocus()) { slowN = raw > 0.021 ? slowN + 1 : Math.max(0, slowN - 0.5); if (slowN > 90 && maxDpr > 0.75) { maxDpr = Math.max(0.75, Math.min(maxDpr, devicePixelRatio || 1) - 0.35); slowN = 0; resize(); } }
     if (mode === 'play') {
       read(); slow = Math.max(0, slow - dt); const run = dt * (slow > 0 ? 0.25 : 1), n = Math.max(1, Math.ceil(run / (1 / 60) - 0.05));
-      if (WAIT && (WAIT.t -= dt) <= 0) { OPEN = WAIT.got; WAIT = null; }
-      for (let i = 0; i < n && run > 0; i++) { on(H.step(S, inp, run / n)); inp.swap = inp.sup = false; if (S.done) break; if (OPEN) { const g = OPEN; OPEN = null; U.chest(g); break; } if (S.pending > 0) { U.level(S); break; } if (U.tutor(S)) break; }
+      CALM -= dt; HOLD -= dt; if (WAIT) WAIT.t -= dt; const quiet = () => (WAIT ? WAIT.t > 0 : HOLD > 0), rest = () => { if (CALM > 0) HOLD = 4; };
+      for (let i = 0; i < n && run > 0; i++) { on(H.step(S, inp, run / n)); inp.swap = inp.sup = false; if (S.done) break; if (quiet()) continue; if (WAIT) { const g = WAIT.got; WAIT = null; rest(); U.chest(g); break; } if (OPEN) { const g = OPEN; OPEN = null; rest(); U.chest(g); break; } if (S.pending > 0) { rest(); U.level(S); break; } if (U.tutor(S)) break; }
       if ((orcT -= dt) <= 0) { orcT = 7 + Math.random() * 6; if (S.run && !S.run.through) U.bark('orc', 'giant', 'giant'); const near = S.E.filter((e) => e.type !== 'boss' && !e.frozen && (e.x - S.hero.x) ** 2 + (e.z - S.hero.z) ** 2 < 90); if (near.length) U.bark('orc', 'orc', near[Math.floor(Math.random() * near.length)]); }
     }
     if (mode === 'play' || mode === 'menu') tickFx(dt);

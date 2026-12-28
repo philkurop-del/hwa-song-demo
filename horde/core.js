@@ -249,9 +249,10 @@
     if (v.stop) v.rest += dt; if (!P.length && !v.stop) { v.stop = true; v.rest = 0; S.ev.push({ t: 'vanStop', x: v.x, z: v.z }); }
     const gap = vanPush(v, h, 0.45); vanPush(v, S.mate, 0.4); for (const e of S.E) if (!e.pull) vanPush(v, e, e.r * 0.8);
     if (v.stop && v.rest > 0.7 && gap < 0.35) {
-      S.van = null; S.vans++; const put = (o, i, n) => { const a = i / n * 6.283 + S.rnd(), r = 1.2 + S.rnd() * 1.8; S.gems.push({ x: v.x + Math.cos(a) * r, z: v.z + Math.sin(a) * r, v: 0, a: 0, ...o }); };
-      for (let i = 0; i < 5; i++) put({ em: VAN.em / 5 }, i, 5); for (let i = 0; i < 14; i++) put({ v: 2 }, i, 14); put({ heal: 25 }, 0, 1);
-      S.ev.push({ t: 'vanLoot', x: v.x, z: v.z, a: Math.atan2(v.dx, v.dz), got: openChest(S) });
+      S.van = null; S.vans++; const put = (o, i, n) => { const a = i / n * 6.283 + S.rnd(), r = 1.2 + S.rnd() * 1.8; S.gems.push({ x: v.x + Math.cos(a) * r, z: v.z + Math.sin(a) * r, ox: v.x, oz: v.z, w: 1.3 + i * 0.09, w0: 1.3 + i * 0.09, v: 0, a: 0, ...o }); };
+      // добыча — фонтан изумрудов и одно улучшение из сундука; опыта нет, чтобы следом не сыпались окна уровней
+      for (let i = 0; i < VAN.em; i++) put({ em: 1 }, i, VAN.em); put({ heal: 25 }, 0, 1); S.hurtT = Math.max(S.hurtT, 3.5);
+      S.ev.push({ t: 'vanLoot', x: v.x, z: v.z, a: Math.atan2(v.dx, v.dz), got: openChest(S, 1) });
     } else if (d > 36) { S.van = null; if (!v.stop) S.ev.push({ t: 'vanGone' }); }
   }
   function near(S, x, z, range, n = 1, skip) {
@@ -346,8 +347,8 @@
   }
   const random = (S, a) => a[Math.floor(S.rnd() * a.length)];
   /** Сундук из забега: одно, три или пять улучшений сразу */
-  function openChest(S) {
-    const q = S.rnd(), n = q < 0.05 ? 5 : q < 0.24 ? 3 : 1, got = [];
+  function openChest(S, only) {
+    const q = S.rnd(), n = only || (q < 0.05 ? 5 : q < 0.24 ? 3 : 1), got = [];
     for (let i = 0; i < n; i++) { const k = Object.keys(CARDS).filter((c) => c !== 'heal' && lvl(S, c) < CARDS[c].max), c = k.length ? random(S, k) : 'heal'; if (c === 'heal') S.hero.hp = Math.min(S.hero.max, S.hero.hp + 40); else S.up[c] = lvl(S, c) + 1; got.push(c); }
     return got;
   }
@@ -504,6 +505,7 @@
     forestStep(S, dt);
     for (const i of S.ice) i.life -= dt; S.ice = S.ice.filter((i) => i.life > 0);
     for (const g of S.gems) {
+      if (g.w > 0) { g.w -= dt; continue; } // ещё в воздухе
       const dx = h.x - g.x, dz = h.z - g.z, d = Math.hypot(dx, dz) || 1; if (d < S.mag || g.a) { g.a = Math.min(20, g.a + 34 * dt); g.x += dx / d * g.a * dt; g.z += dz / d * g.a * dt; }
       if (d < 0.7) { g.got = true; if (g.heal) { h.hp = Math.min(h.max, h.hp + g.heal); S.ev.push({ t: 'heal', n: g.heal }); } else if (g.em) { S.em += g.em; S.ev.push({ t: 'em', n: g.em }); } else if (g.mag) { for (const o of S.gems) o.a = Math.max(o.a, 5); S.ev.push({ t: 'magnet' }); } else { S.xp += g.v; S.ev.push({ t: 'gem' }); } }
     }

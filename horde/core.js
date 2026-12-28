@@ -14,6 +14,8 @@
   // Сложность одним местом. Первая минута спокойная, дальше растёт напор, а не живучесть: убивать орков должно быть приятно.
   // late — насколько близок конец забега: 0 до первой минуты, 1 к выходу шамана. HORDE_TUNE подменяет числа в прогоне ботов.
   const HARD = Object.assign({ hp: 0.2, dmg: 0.6, speed: 0.22, crowd: 0.35, brute: 7, circle: 12, boss: 1300, guard: 170, guardT: 0.2, forest: 16, spread: 0.85 }, root.HORDE_TUNE), FOREST = HARD.forest;
+  // Караван: редкий гость, не больше одного за забег. chance — в какой доле забегов выезжает, from…to — в какую секунду.
+  const VAN = Object.assign({ chance: 0.35, from: 45, to: 140, speed: 2.5, em: 15, guards: 6, L: 2.5, W: 1.6 }, root.HORDE_VAN);
   const late = (S) => Math.max(0, Math.min(1, (S.t - 60) / 120));
   const CARDS = {
     shards: { who: 'krista', max: 4, name: 'Ещё осколок', text: 'Криста бросает на один ледяной осколок больше.' },
@@ -76,7 +78,8 @@
     { const c = tale?.scene === 'trap' ? 15 : 0, w = tale?.scene === 'run'; if (c !== CLEAR || w !== RUNW) { CLEAR = c; RUNW = w; PROPS.clear(); } }
     const S = { rnd: rng(seed), t: 0, hero: { x: 0, z: 0, hp: 100, max: 100, face: 1, move: 0 }, mate: { x: -1.6, z: 0.8, face: 1, move: 0 }, act: 'krista', swapT: 0, hurtT: 0,
       E: [], shots: [], fire: [], gems: [], ice: [], burn: [], up: {}, lv: 1, xp: 0, need: 6, kills: 0, shatters: 0, best: 0, spawnT: 0, bruteT: 45, atk: { krista: 0.3, lars: 0.6 }, stormT: 2, trailT: 0,
-      chests: [], axes: [], lanes: [], chestT: 14, circleT: 38, wave: 1, streak: 0, streakT: 0, em: 0, sup: null, frontT: 0, pairT: 0, tickT: 0, mag: 3.6, revived: 0, trees: new Map(), fires: [], burnt: 0, saved: 0, wind: 0.6, boss: null, pending: 0, done: null, ev: [], id: 1, tale: null, chief: null };
+      chests: [], axes: [], lanes: [], chestT: 14, circleT: 38, wave: 1, streak: 0, streakT: 0, em: 0, sup: null, frontT: 0, pairT: 0, tickT: 0, mag: 3.6, revived: 0, van: null, vanT: Infinity, vans: 0, trees: new Map(), fires: [], burnt: 0, saved: 0, wind: 0.6, boss: null, pending: 0, done: null, ev: [], id: 1, tale: null, chief: null };
+    if (!tale && S.rnd() < VAN.chance) S.vanT = VAN.from + S.rnd() * (VAN.to - VAN.from);
     if (tale) { S.tale = { time: 60, who: 'krista', chief: 520, ease: 0.6, ...tale }; S.act = S.tale.who; S.need = 4; S.bruteT = S.circleT = Infinity; S.chestT = 20; S.ringAt = S.tale.time * 0.6; if (S.tale.fire) setScene(S); if (S.tale.scene === 'trap') setTrap(S); if (S.tale.scene === 'run') setRun(S); }
     return S;
   }
@@ -216,6 +219,40 @@
     const e = { id: S.id++, type, x: S.hero.x + Math.cos(a) * d, z: S.hero.z + Math.sin(a) * d * 0.85, hp: D.hp * k, max: D.hp * k, r: D.r, size: D.size * (type === 'boss' ? 1 : 0.92 + S.rnd() * 0.16), sp: D.sp * (0.9 + S.rnd() * 0.2),
       chill: 0, frozen: 0, wet: 0, flash: 0, vx: 0, vz: 0, kx: 0, kz: 0, face: 1, ph: S.rnd() * 6.28, castT: 3, ringT: 6, aimT: 1.2 + S.rnd() * 2, st: '', stT: type === 'brute' ? 2.5 : 0 };
     S.E.push(e); return e;
+  }
+  /** Караван: телегу тянут двое. Заморозил тягача — встала, перебил обоих — осталась на месте, добычу можно забрать. Не успел — уехала. */
+  function vanStart(S) {
+    const h = S.hero; let best = null;
+    for (let i = 0; i < 90; i++) { // из случайных дорог мимо героя берём ту, где меньше деревьев и воды
+      const a = S.rnd() * 6.283, dx = Math.sin(a), dz = Math.cos(a), side = (S.rnd() < 0.5 ? -1 : 1) * (5 + S.rnd() * 2.5), x = h.x + dz * side - dx * 25, z = h.z - dx * side - dz * 25; let cost = 0;
+      for (let q = 0; q < 54; q += 1.5) { const o = { x: x + dx * q, z: z + dz * q }; if (Math.abs(river(o.x, o.z)) < 3.4) cost += 0.4; if (collide(S, o, VAN.W + 0.4, 0)) cost += 4; }
+      if (!best || cost < best.cost) best = { x, z, dx, dz, cost };
+    }
+    const v = S.van = { ...best, v: VAN.speed, roll: 0, t: 0, alarm: false, stop: false, pull: [] };
+    const join = (f, r, pull) => { const e = spawn(S, 'grunt'); Object.assign(e, { van: v, f, s: r, pull, x: v.x + v.dx * f + v.dz * r, z: v.z + v.dz * f - v.dx * r }); if (pull) { e.hp = e.max *= 4; v.pull.push(e); } };
+    join(3.9, -0.75, true); join(3.9, 0.75, true);
+    [[1.6, -3], [1.6, 3], [-1.4, -3.1], [-1.4, 3.1], [-4.2, -1], [-4.2, 1]].slice(0, VAN.guards).forEach(([f, r]) => join(f, r, false));
+    S.ev.push({ t: 'van', x: v.x, z: v.z });
+  }
+  /** Выталкивает из телеги; возвращает, насколько близко к её борту */
+  function vanPush(v, o, r) {
+    const x = o.x - v.x, z = o.z - v.z, f = x * v.dx + z * v.dz, s = x * v.dz - z * v.dx, a = VAN.L + r - Math.abs(f), b = VAN.W + r - Math.abs(s);
+    if (a > 0 && b > 0) { const k = a < b ? [Math.sign(f) * a, 0] : [0, (Math.sign(s) || 1) * b]; o.x += v.dx * k[0] + v.dz * k[1]; o.z += v.dz * k[0] - v.dx * k[1]; }
+    return Math.max(-a, -b);
+  }
+  function vanStep(S, dt) {
+    if (!S.van) { if (S.t >= S.vanT && !S.boss) { S.vanT = Infinity; vanStart(S); } return; }
+    const v = S.van, h = S.hero, P = v.pull.filter((e) => e.hp > 0), go = !P.length || P.some((e) => e.frozen > 0) ? 0 : VAN.speed * (P.length > 1 ? 1 : 0.55) * (v.alarm ? 1.2 : 1);
+    v.t += dt; v.v += (go - v.v) * Math.min(1, dt * (go ? 2 : 6)); v.x += v.dx * v.v * dt; v.z += v.dz * v.v * dt; v.roll += v.v * dt; if (v.v > 0.1) collide(S, v, VAN.W, 0);
+    const d = Math.hypot(v.x - h.x, v.z - h.z);
+    if (!v.alarm && (d < 8 || S.E.some((e) => e.van === v && e.hp < e.max))) { v.alarm = true; S.ev.push({ t: 'vanAlarm' }); }
+    if (v.stop) v.rest += dt; if (!P.length && !v.stop) { v.stop = true; v.rest = 0; S.ev.push({ t: 'vanStop', x: v.x, z: v.z }); }
+    const gap = vanPush(v, h, 0.45); vanPush(v, S.mate, 0.4); for (const e of S.E) if (!e.pull) vanPush(v, e, e.r * 0.8);
+    if (v.stop && v.rest > 0.7 && gap < 0.35) {
+      S.van = null; S.vans++; const put = (o, i, n) => { const a = i / n * 6.283 + S.rnd(), r = 1.2 + S.rnd() * 1.8; S.gems.push({ x: v.x + Math.cos(a) * r, z: v.z + Math.sin(a) * r, v: 0, a: 0, ...o }); };
+      for (let i = 0; i < 5; i++) put({ em: VAN.em / 5 }, i, 5); for (let i = 0; i < 14; i++) put({ v: 2 }, i, 14); put({ heal: 25 }, 0, 1);
+      S.ev.push({ t: 'vanLoot', x: v.x, z: v.z, a: Math.atan2(v.dx, v.dz), got: openChest(S) });
+    } else if (d > 36) { S.van = null; if (!v.stop) S.ev.push({ t: 'vanGone' }); }
   }
   function near(S, x, z, range, n = 1, skip) {
     const o = [];
@@ -408,6 +445,7 @@
     if ((S.chestT -= dt) <= 0 && S.chests.length < 2) { S.chestT = 48; for (let i = 0; i < 12; i++) { const a = S.rnd() * 6.283, x = h.x + Math.cos(a) * 14, z = h.z + Math.sin(a) * 12; if (inWater(S, x, z) || collide(S, { x, z }, 1.2, 0)) continue; S.chests.push({ x, z, t: 0 }); S.ev.push({ t: 'chestNear' }); break; } }
     for (const q of S.chests) { q.t += dt; if (q.t > 0.5 && (q.x - h.x) ** 2 + (q.z - h.z) ** 2 < 1.9) { q.got = true; S.ev.push({ t: 'chest', x: q.x, z: q.z, got: openChest(S) }); } }
     S.chests = S.chests.filter((q) => !q.got);
+    vanStep(S, dt);
     const grid = new Map(), key = (x, z) => Math.floor(x / 1.3) * 4099 + Math.floor(z / 1.3);
     for (const e of S.E) { const c = key(e.x, e.z), g = grid.get(c); if (g) g.push(e); else grid.set(c, [e]); }
     for (const e of S.E) {
@@ -415,6 +453,11 @@
       if (inWater(S, e.x, e.z)) e.wet = 2.5;
       if (e.frozen > 0) { e.frozen = Math.max(0, e.frozen - dt); continue; }
       const dx = h.x - e.x, dz = h.z - e.z, d = Math.hypot(dx, dz) || 1;
+      if (e.van) {
+        const v = e.van;
+        if (v === S.van && (e.pull || !v.alarm)) { e.vx = v.dx * v.v; e.vz = v.dz * v.v; e.x = v.x + v.dx * e.f + v.dz * e.s; e.z = v.z + v.dz * e.f - v.dx * e.s; if (d < e.r + 0.75) hitHero(S, T[e.type].dmg); continue; }
+        e.van = null; e.pull = false;
+      }
       if (d > 30 && e.type !== 'boss' && e !== S.chief) { const a = S.rnd() * 6.28; e.x = h.x + Math.cos(a) * 18; e.z = h.z + Math.sin(a) * 16; continue; }
       // вожак: замах, рывок по отмеченной полосе; врезался в дерево — оглушён
       if (e.type === 'brute') {
@@ -468,5 +511,5 @@
     while (S.xp >= S.need) { S.xp -= S.need; S.lv++; S.need = Math.round(5 + S.lv * 4 + S.lv * S.lv * 0.6); S.pending++; S.ev.push({ t: 'level' }); }
     return S.ev;
   }
-  root.Horde = { RUN, track, TRAP, T, CARDS, SUPERS, BOSS_AT, SWAP_CD, ARMY, COMBO, FOREST, BURN, forest, create, step, offer, take, river, spawn, prop, boost, revive, stars };
+  root.Horde = { VAN, inWater, RUN, track, TRAP, T, CARDS, SUPERS, BOSS_AT, SWAP_CD, ARMY, COMBO, FOREST, BURN, forest, create, step, offer, take, river, spawn, prop, boost, revive, stars };
 })(globalThis);

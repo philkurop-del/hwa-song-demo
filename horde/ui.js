@@ -104,33 +104,48 @@
 
   // ---------- экран боя ----------
   const old = new Map(), set = (q, k, v) => { const id = q + k; if (old.get(id) === v) return; old.set(id, v); const e = $(q); if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k[0] === '.') e.classList.toggle(k.slice(1), v); else e.style.setProperty(k, v); };
-  let idle = 0, seen = '', was = ['', {}];
+  // Кольцо удара целиком, картинкой: лёд — кристаллы, молния — три кадра разряда. Сколько видно, решает маска в ui.css (--p)
+  const ring = (kind, seed) => {
+    let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, P = (a, R) => `${(100 + Math.sin(a) * R).toFixed(1)} ${(100 - Math.cos(a) * R).toFixed(1)}`, T = Math.PI * 2, band = (c, w, R = 85) => `<circle cx="100" cy="100" r="${R}" stroke="${c}" stroke-width="${w}"/>`; let g = '';
+    if (kind === 'ice') {
+      g = band('#2f8fd8', 17) + band('#8fe3ff', 11) + band('#eafcff', 2.5, 89);
+      for (let a = 0.03; a < T - 0.03; a += 0.1 + rnd() * 0.07) { const w = 0.045 + rnd() * 0.04, h = 94 + rnd() * rnd() * 19, t = a + (rnd() - 0.5) * 0.08; g += `<path d="M${P(a - w, 80)}L${P(a - w * 0.9, 90)}L${P(t, h)}L${P(a + w, 89)}L${P(a + w * 0.7, 79)}Z" fill="${rnd() < 0.5 ? '#bff1ff' : '#6ccdf7'}" stroke="#1f6fb4" stroke-width="1.1"/><path d="M${P(a - w * 0.5, 82)}L${P(t, h - 1)}L${P(a, 82)}Z" fill="#fff" fill-opacity=".75"/>`; }
+    } else {
+      g = band('#7a3c00', 17) + band('#c9791a', 11);
+      const bolt = (amp, layers) => { let p = ''; for (let a = 0; a < T - 0.05; a += 0.075 + rnd() * 0.05) p += (p ? 'L' : 'M') + P(a, 85 + (rnd() - 0.5) * amp); return layers.map(([c, w, o]) => `<path d="${p}Z" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linejoin="round"/>`).join(''); };
+      g += bolt(19, [['#ffd34a', 8, 0.35], ['#fff6c8', 2.8, 1]]) + bolt(15, [['#ffe27a', 1.6, 1]]);
+      for (let a = 0.2 + rnd() * 0.3; a < T - 0.1; a += 0.42 + rnd() * 0.35) { const s = 0.05 + rnd() * 0.05; g += `<path d="M${P(a, 89)}L${P(a + s, 97)}L${P(a + s * 0.4, 100)}L${P(a + s * 1.8, 109)}" stroke="#ffe27a" stroke-width="2.2" stroke-linejoin="round"/>`; }
+    }
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 240 240" fill="none">${g}</svg>`)}")`;
+  };
+  { const e = $('#swap').style; e.setProperty('--ice1', ring('ice', 7)); [7, 91, 523].forEach((n, i) => e.setProperty(`--b${i + 1}`, ring('bolt', n))); }
+  /** Круглая кнопка: сколько накоплено (0…1), чьё кольцо, картинка и подпись */
+  const round = (k, who, img, pic, label) => { set('#swap', '--p', (k * 100).toFixed(1)); set('#swap', '.ready', k >= 1); set('#swap', '.ice', who === 'krista'); set('#swap', '.bolt', who === 'lars'); set('#swap', '.pic', pic); set('#swap', '--c', COL[who]); set('#swap i', 'background-image', `url(${img}.webp)`); set('#swap b', 'text', label); };
+  // здоровье здоровяков — над ними; под верхней плашкой полоса прячется. У главаря своя полоса сверху
+  const foes = (S) => { const box = $('#foes'), l = S.E.filter((e) => e.type === 'brute' && e !== S.chief && e.hp > 0); while (box.children.length < l.length) box.append(Object.assign(document.createElement('div'), { innerHTML: '<i></i>' }));
+    [...box.children].forEach((d, i) => { const e = l[i], p = e && api.head(e), on = !!p && !(p[1] < 84 && Math.abs(p[0] - innerWidth / 2) < 240); d.classList.toggle('on', on); if (on) { d.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; d.firstChild.style.width = Math.max(0, e.hp / e.max * 100).toFixed(0) + '%'; } }); };
+  let idle = 0, seen = '', was = {};
   function hud(S, dt) {
     const b = S.boss || S.chief, left = Math.max(0, (S.tale ? S.tale.time : H.BOSS_AT) - S.t), t = Math.ceil(b ? S.t : left), o = S.act === 'krista' ? 'lars' : 'krista', hp = S.hero.hp / S.hero.max, busy = S.done || !dt;
-    set('#time', 'text', b ? (S.tale && !S.tale.fire ? 'Командир дозора' : 'Бой с шаманом') : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`); set('#time', '.boss', !!b); set('#wave', 'text', b ? '' : S.tale ? (S.tale.fire ? 'Близко шаман' : 'Продержитесь') : `Волна ${S.wave} из 3`);
-    set('#lv', 'text', `Уровень ${S.lv}`); set('#xp i', 'width', (S.xp / S.need * 100).toFixed(1) + '%');
-    set('#kills b', 'text', S.kills); set('#kills i', 'width', Math.min(100, S.kills / H.ARMY * 100).toFixed(1) + '%'); set('#ems', 'text', S.em); { const f = Math.round(H.forest(S) * 100), n = S.fires.length; set('#forest b', 'text', n ? `Лес: ${f}% · горит ${n}` : `Лес: ${f}%`); set('#forest i', 'width', f + '%'); set('#forest', '.low', f < 50); set('#forest', '.fire', n > 0); }
-    { const p = S.run ? null : api.head('hero'); if (p) $('#hh').style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; set('#hh', '.on', !!p); set('#hh', '.low', hp < 0.35); set('#hh i', 'width', (hp * 100).toFixed(1) + '%'); set('#hh span', 'text', Math.ceil(S.hero.hp)); }
+    set('#time', 'text', b ? (S.tale && !S.tale.fire ? 'Командир дозора' : 'Бой с шаманом') : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`); set('#time', '.boss', !!b); set('#wave', 'text', b ? '' : S.tale ? (S.tale.fire ? 'Близко шаман' : 'Продержитесь') : '');
+    set('#lv', 'text', `Ур. ${S.lv}`); set('#xp i', 'width', (S.xp / S.need * 100).toFixed(1) + '%');
+    set('#kills b', 'text', S.kills); set('#ems', 'text', S.em); { const f = Math.round(H.forest(S) * 100), n = S.fires.length; set('#forest b', 'text', f + '%'); set('#forest small', 'text', n ? `горит ${n}` : 'лес'); set('#forest', '.low', f < 50); set('#forest', '.fire', n > 0 && f >= 50); }
+    { const p = S.run ? null : api.head('hero'); if (p) $('#hh').style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; set('#hh', '.on', !!p); set('#hh', '.low', hp < 0.35); set('#hh i', 'width', (hp * 100).toFixed(1) + '%'); } foes(S);
     set('#bossbar', 'display', b ? 'block' : 'none'); if (b) set('#bossbar i', 'width', Math.max(0, b.hp / b.max * 100).toFixed(1) + '%');
-    set('#swap', '--p', Math.round(S.swapT / H.SWAP_CD * 100)); set('#swap', '.ready', !S.swapT); set('#swap', '--c', COL[o]); set('#swap', 'background-image', `url(${o}.webp)`); set('#swap b', 'text', NAME[o]);
+    if (!S.trap && !S.run) round(1 - Math.min(1, S.swapT / H.SWAP_CD), o, o, false, '');
     set('#sup', 'display', S.sup || S.frontT > 0 || S.pairT > 0 ? 'block' : 'none'); if (S.sup || S.pairT > 0) set('#sup', 'background-image', `url(sk_${S.sup || 'pair'}.webp)`); set('#sup', '.run', !S.sup); if (S.frontT > 0 || S.pairT > 0) set('#sup', '--p', Math.round(100 - (S.frontT / 10 + S.pairT / 12) * 100)); else set('#sup', '--p', 0);
-    // умения веером: свои у того, кто в бою, снаружи общие; новое подпрыгивает, при смене веер раскрывается заново
-    const key = S.act + JSON.stringify(S.up); if (seen !== key) {
-      const [a0, o0] = was, own = (w) => Object.keys(H.CARDS).filter((k) => H.CARDS[k].who === w && k !== 'heal' && S.up[k]); seen = key; was = [S.act, { ...S.up }];
-      const pic = (w) => own(w).map((k, i) => `<div class="${w} ${S.up[k] > (o0[k] || 0) ? 'new' : a0 !== S.act && w !== 'both' ? 'in' : ''}" style="--i:${i};animation-delay:${a0 !== S.act ? i * 50 : 0}ms"><img src="sk_${k}.webp" alt="${H.CARDS[k].name}"><em>${S.up[k]}</em></div>`).join('');
-      $('#fan').innerHTML = pic(S.act) + pic('both');
-    }
-    set('#streak', '.on', S.streak >= 15); if (S.streak >= 15) set('#streak b', 'text', S.streak);
+    // умения, которые срабатывают сами: ряд слева сверху, новое подпрыгивает
+    const key = JSON.stringify(S.up); if (seen !== key) { const o0 = was; seen = key; was = { ...S.up }; $('#fan').innerHTML = ['krista', 'lars', 'both'].flatMap((w) => Object.keys(H.CARDS).filter((k) => H.CARDS[k].who === w && k !== 'heal' && S.up[k])).map((k) => `<div class="${S.up[k] > (o0[k] || 0) ? 'new' : ''}"><img src="sk_${k}.webp" alt="${H.CARDS[k].name}"><em>${S.up[k]}</em></div>`).join(''); }
     const near = S.E.reduce((n, e) => n + (!e.frozen && (e.x - S.hero.x) ** 2 + (e.z - S.hero.z) ** 2 < 30 ? 1 : 0), 0); set('#press', 'opacity', (Math.min(0.75, near / 34) * 0.8 + (hp < 0.35 ? 0.35 : 0)).toFixed(2)); set('#press', '.low', hp < 0.35);
     if (S.trap) { // капкан: полоса — замок, круглая кнопка — разряд по всему кругу
       const T0 = S.trap, L = S.act === 'lars', k = Math.round(T0.k * 100); set('#time', 'text', 'Капкан'); set('#time', '.boss', true); set('#wave', 'text', T0.stop ? 'Кристу сбили! Отгоните орков' : `Криста ломает замок: ${k}%`); set('#bossbar', 'display', 'block'); set('#bossbar i', 'width', (T0.k * 100).toFixed(1) + '%'); set('#xp i', 'width', (T0.charge * 100).toFixed(0) + '%');
-      set('#swap', '--p', Math.round(100 - T0.charge * 100)); set('#swap', '.ready', T0.charge >= 1); set('#swap', '--c', COL[S.act]); set('#swap', 'background-image', `url(sk_${L ? 'storm' : 'frost'}.webp)`); set('#swap b', 'text', L ? 'Разряд' : 'Мороз'); set('#nudge', 'text', 'Разряд готов!');
+      round(T0.charge, S.act, `sk_${L ? 'storm' : 'frost'}`, true, L ? 'Разряд' : 'Мороз'); set('#nudge', 'text', 'Разряд готов!');
       if (!busy) idle = T0.charge >= 1 ? idle + dt : 0; set('#nudge', '.on', idle > 1.2); if (T0.charge >= 1 && !M.trapTip) { M.trapTip = 1; save(); say(TOUCH ? 'Разряд готов. Нажмите круглую кнопку, и он ударит по всему кругу.' : 'Разряд готов. Нажмите пробел, и он ударит по всему кругу.', 5); }
       return bubbles(dt);
     }
     if (S.run) { // погоня: полоса — путь до расщелины, круглая кнопка — прыжок, края экрана краснеют, когда великан близко
       const R = S.run, d = Math.max(0, Math.round(R.gap - H.RUN.grab)), hot = 1 - Math.min(1, (R.gap - H.RUN.grab) / (H.RUN.gap - H.RUN.grab)); set('#time', 'text', 'Погоня'); set('#time', '.boss', true); set('#wave', 'text', R.stuck ? 'Он застрял!' : R.through ? 'Пролезли!' : hot > 0.7 ? 'Он дышит в спину!' : hot > 0.35 ? 'Он близко!' : `До расщелины ${Math.max(0, Math.round(R.L - S.hero.z))} м`); set('#bossbar', 'display', 'block'); set('#bossbar i', 'width', (R.k * 100).toFixed(1) + '%');
-      set('#press', 'opacity', R.through ? '0' : (hot * 0.95).toFixed(2)); set('#press', '.low', hot > 0.7 && !R.through); set('#swap', '--p', 0); set('#swap', '.ready', false); set('#swap', '--c', COL[S.act]); set('#swap', 'background-image', 'url(sk_speed.webp)'); set('#swap b', 'text', 'Прыжок'); set('#nudge', '.on', false); return bubbles(dt);
+      set('#press', 'opacity', R.through ? '0' : (hot * 0.95).toFixed(2)); set('#press', '.low', hot > 0.7 && !R.through); round(0, S.act, 'sk_speed', true, 'Прыжок'); set('#nudge', '.on', false); return bubbles(dt);
     }
     set('#nudge', 'text', 'Пора сменить близнеца');
     if (!busy) { idle = S.swapT > 0 ? 0 : idle + dt; } set('#nudge', '.on', idle > 14 && (M.tut > 1 || !!TALE));
@@ -143,11 +158,11 @@
     if (S.trap || S.run) return false;
     if (S.tale ? M.tale?.[S.act] : M.tut > 1) return false; if (S.swapT > 0 || S.done) return false; const n = S.E.filter((e) => (e.x - S.hero.x) ** 2 + (e.z - S.hero.z) ** 2 < 81), key = TOUCH ? 'Нажмите на светящийся портрет.' : 'Нажмите пробел.';
     if (S.tale) {
-      if (S.act === 'krista' && n.filter((e) => e.frozen > 0.5).length >= 3) { teach('Орки застыли. Пусть выйдет Ларс: он расколет лёд, и осколки ранят остальных.', key); return true; }
+      if (S.act === 'krista' && n.filter((e) => e.frozen > 0.5).length >= (S.t > 12 ? 2 : 3)) { teach('Орки застыли. Пусть выйдет Ларс: он расколет лёд, и осколки ранят остальных.', key); return true; }
       if (S.act === 'lars' && n.length >= 8) { teach('Толпа подошла вплотную. Пусть выйдет Криста: она заморозит всех вокруг.', key); return true; }
       return false;
     }
-    if (M.tut === 0 && S.act === 'krista' && n.filter((e) => e.frozen > 0.5).length >= 3) { teach('Орки застыли. Пусть выйдет Ларс: он расколет лёд, и осколки ранят остальных.', key); return true; }
+    if (M.tut === 0 && S.act === 'krista' && n.filter((e) => e.frozen > 0.5).length >= (S.t > 12 ? 2 : 3)) { teach('Орки застыли. Пусть выйдет Ларс: он расколет лёд, и осколки ранят остальных.', key); return true; }
     if (M.tut === 1 && S.act === 'lars' && n.length >= 8) { teach('Толпа подошла вплотную. Верните Кристу: она заморозит всех вокруг.', key); return true; }
     return false;
   }
@@ -169,7 +184,7 @@
   function bubbles(dt) {
     for (const b of Object.values(B)) {
       b.cd -= dt; let p = null;
-      if (b.t > 0) { b.t -= dt; p = api.head(at(b.who), b.voiced); if (p && at(b.who) === 'hero' && !api.S.run) p[1] -= 34; if (p) b.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; else if (!b.voiced) b.t = 0; }
+      if (b.t > 0) { b.t -= dt; p = api.head(at(b.who), b.voiced); if (p && at(b.who) === 'hero' && !api.S.run) p[1] -= 20; if (p) b.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; else if (!b.voiced) b.t = 0; }
       b.el.classList.toggle('on', b.t > 0 && !!p);
     }
     if (hold && (hold.t -= dt) <= 0) hold = null; else if (hold && !api.busy()) { const h = hold; hold = null; bark(h.slot, h.kind, h.who); }

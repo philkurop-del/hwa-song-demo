@@ -1,30 +1,18 @@
 /* Рисованный интерфейс «Орды». Рамки режет uikit.mjs (kit.css), здесь размеры и цвета. Тема: ?ui=a | b | c */
 @font-face { font-family: Ui; src: local("Riffic Bold"), local("Riffic-Bold"); }
-.kit { font-family: Ui, "Trebuchet MS", sans-serif; font-weight: 400; } .kit b, .kit .em, .kit h1, .kit h2, .kit .big, .kit #time, .kit #kills b { font-weight: 400; }
+.kit { font-family: Ui, "Trebuchet MS", sans-serif; font-weight: 400; } .kit b, .kit .em, .kit h1, .kit h2, .kit .big { font-weight: 400; }
 .ui-a { --gold: #d9a441; --panel: linear-gradient(#101d3af2, #0a1226f2); --fill: linear-gradient(#ff9a7e, #dc3b36 55%, #a4202c); --army: linear-gradient(#ffe9a0, #e39a1e); --soft: #d3e4ee; --title: #fff1c9; }
 .ui-b { --gold: #a58a62; --panel: linear-gradient(#33180ff2, #1a0a06f2); --fill: linear-gradient(#ffb03d, #e2461a 55%, #9c1f0c); --army: linear-gradient(#f4e6c2, #a88a58); --soft: #ead9c0; --title: #ffd9a0; }
 .ui-c { --gold: #ffc531; --panel: linear-gradient(#1c50d8f5, #0c2a92f5); --fill: linear-gradient(#a6ff5c, #38c516 55%, #1d8a0c); --army: linear-gradient(#ffef8a, #ff9d14); --soft: #dce8ff; --title: #fff; }
 .kit { --rim: 0 0 0 2px #0008, 0 0 0 4px var(--gold), 0 6px 16px #0009; }
-.kit #kills div, .kit #bossbar div, .kit #time, .kit h1.mid, .kit .card, .kit .sup, .kit .big, .kit #pause { position: relative; isolation: isolate; overflow: visible; background: none; box-shadow: none; }
-.kit #xp { height: 7px; }
-
- .kit #kills i, .kit #bossbar i { border-radius: 5px; }
-.kit #mid { top: 48px; } .kit #time { padding: 3px 30px 5px; min-width: 150px; font-size: 34px; color: var(--title); } .kit #time.boss { font-size: 22px; padding: 9px 26px; } .kit #wave { margin-top: 30px; font-size: 17px; color: var(--soft); } .kit #bossbar { top: 142px; width: 460px; } .kit #bossbar div { height: 26px; }
-.kit #right { top: 40px; right: 44px; gap: 40px; align-items: center; } .kit .plate { background: none; box-shadow: none; padding: 0; } .kit #kills { width: 190px; font-size: 0; position: relative; } .kit #kills div { height: 22px; margin: 0; } .kit #kills i { background: var(--army); } .kit #kills b { position: absolute; inset: 0; z-index: 3; text-align: center; font-size: 17px; line-height: 22px; } .kit #kills b::after { content: " орков"; } .kit #gm { font-size: 24px; margin-left: 8px; } .kit #gm img { width: 40px; height: 40px; } .kit #pause { width: 36px; height: 36px; padding: 0; border-radius: 4px; background: #0a1226; } .kit #pause::after { content: ""; display: block; width: 12px; height: 15px; margin: auto; border: solid #fff; border-width: 0 4px; }
-
-.kit .round { box-shadow: none; } .kit .round > * { z-index: 2; } .kit #swap { right: 62px; bottom: 62px; width: 118px; height: 118px; } .kit #swap b { font-size: 18px; bottom: 8px; } .kit #swap kbd { bottom: -34px; } .kit #sup { right: 262px; bottom: 74px; width: 78px; height: 78px; border-radius: 6px; } .kit #sup u { border-radius: 6px; } .kit #sup kbd { bottom: -26px; }
-
-.kit #nudge, .kit #teach { bottom: 250px; } .kit.tut #swap { box-shadow: 0 0 60px 30px var(--c), 0 0 0 200vmax #040a128c; }
-.kit #streak b { font-size: 60px; }
+.kit h1.mid, .kit .card, .kit .sup, .kit .big { position: relative; isolation: isolate; overflow: visible; background: none; box-shadow: none; }
 .kit .box { width: min(960px, 100%); } .kit .box h1 { color: var(--title); } .kit .box h1.mid { display: inline-block; min-width: 300px; padding: 7px 34px 9px; margin: 44px 0 46px; font-size: 40px; -webkit-text-stroke: 0; text-shadow: 0 3px 4px #000a; } .kit .box p, .kit .card span, .kit .sup span, .kit .opt span:not(.em), .kit .sum { color: var(--soft); font-family: "Trebuchet MS", sans-serif; font-weight: 600; } .kit .box p.lead { font-family: inherit; font-weight: 400; font-size: 21px; } .kit .bar .em, .kit .goals { font-size: 18px; }
 .kit .cards, .kit .supers { width: min(790px, 84%); margin: 74px auto 60px; gap: 96px; } .kit .supers { margin: 62px auto 56px; gap: 100px; } .kit .card { min-height: 290px; padding: 8px 2px 14px; } .kit .sup { min-height: 236px; padding: 4px 0 6px; } .kit .card .ic { width: 104px; height: 104px; } .kit .sup .ic { width: 84px; height: 84px; } .kit .ic { box-shadow: 0 0 0 3px var(--gold), 0 4px 10px #0009; border-radius: 10px; } .kit .card b, .kit .sup b { font-size: 22px; } .kit .sup b { font-size: 20px; } .kit .sup span { font-size: 14px; line-height: 1.2; } .kit .card kbd { bottom: -46px; z-index: 2; } .kit .sup.sel { filter: brightness(1.2) drop-shadow(0 0 14px var(--bolt)); } .kit .sup:not(.sel) { filter: brightness(.82); }
 .kit .big { min-width: 210px; padding: 12px 30px 15px; margin: 46px 40px 40px; font-size: 27px; color: #fff; text-shadow: 0 2px 3px #0009; } .kit .big.quiet::before { filter: grayscale(.85) brightness(.75); } .kit .acts { gap: 0 60px; } .kit .menu .big, .kit #over.menu .big { margin: 48px 0 44px; } .kit .row { margin-top: 0; }
 .kit .opt { box-shadow: var(--rim); } .kit .opt.sel { box-shadow: 0 0 0 2px #0008, 0 0 0 5px var(--bolt), 0 0 22px #ffd76a88; }
-.ui-c .box h1.mid, .ui-c #time { text-shadow: 0 2px 0 #0a1c66, 0 3px 6px #0008; } .ui-b .big { text-shadow: 0 2px 0 #5d1404, 0 3px 6px #0008; }
-.kit #right { top: 58px; } .kit #mid { top: 52px; } .kit .card span, .kit .sup span { padding: 0 8px; } .kit .card .ic, .kit .sup .ic { margin-top: 6px; } .kit #over.menu { align-items: start; } .kit #over.menu .box h1 { font-size: 60px; }
+.ui-c .box h1.mid { text-shadow: 0 2px 0 #0a1c66, 0 3px 6px #0008; } .ui-b .big { text-shadow: 0 2px 0 #5d1404, 0 3px 6px #0008; }
+  .kit .card span, .kit .sup span { padding: 0 8px; } .kit .card .ic, .kit .sup .ic { margin-top: 6px; } .kit #over.menu { align-items: start; } .kit #over.menu .box h1 { font-size: 60px; }
 .kit .supers { margin-top: 48px; } .kit .menu h2 { margin: 10px 0 0; }
-@media (max-width: 1180px) { .kit #mid, .kit #right, .kit .round, .kit #bossbar { zoom: .78; } }
-@media (max-width: 680px) { .kit #mid, .kit #right, .kit .round, .kit #bossbar { zoom: .56; } }
 /* меню целиком в 800 px по высоте */
 .kit #over.menu { padding-top: 14px; } .kit #over.menu .box h1 { font-size: 52px; margin-top: -34px; } .kit #over.menu .bar { margin: 0; position: relative; z-index: 1; } .kit #over.menu .goals { margin-top: 8px; } .kit #over.menu .supers { margin: 40px auto 44px; } .kit #over.menu .big { margin: 36px 40px 28px; } .kit #over.menu .hint { margin-top: 2px; }
 .kit .sup em, .kit .opt em { display: inline-flex; align-items: center; gap: 6px; } .kit .em, .kit .sup em .em { margin: 0; padding: 0; color: var(--bolt); font-family: Ui, "Trebuchet MS", sans-serif; font-weight: 400; } .kit .bar .em { padding: 5px 14px 5px 8px; color: #fff; } .kit .opt span b { font-family: Ui, "Trebuchet MS", sans-serif; }
@@ -37,57 +25,72 @@
   .kit .card::before, .kit .sup::before { display: none; } .kit .card, .kit .sup { padding: 10px 12px; } .kit .card .ic, .kit .sup .ic { width: 66px; height: 66px; margin: 0; } .kit .card b, .kit .sup b { font-size: 19px; } .kit .card span, .kit .sup span { padding: 0; } .kit .card u { padding-top: 4px; }
   .kit .big, .kit #over.menu .big { font-size: 22px; min-width: 180px; margin: 30px 30px 24px; } .kit .acts { gap: 0; }
 }
-.kit #bossbar i { background: linear-gradient(#ff9a7e, #dc3b36 55%, #a4202c); } .kit #kills b::after { content: none; } .kit #kills b::before { content: "Орков: "; }
-/* телефон: здоровье и счёт в первой строке, таймер под ними, «В бой» всегда под рукой */
 @media (max-width: 680px) {
-  .kit #right { flex-direction: row; } .kit #right .plate { padding: 0; } .kit #kills { width: 150px; } .kit #kills b { font-size: 16px; } .kit #mid { top: 158px; } .kit #bossbar { top: 262px; } .kit #big { top: 27%; } .kit .box h1.mid { font-size: 23px; }
+        .kit #big { top: 27%; } .kit .box h1.mid { font-size: 23px; }
   .kit #over.menu #go, .kit #over.menu #open, .kit #over.menu #buy { position: sticky; bottom: 26px; z-index: 3; }
 }
-@media (max-width: 680px) { .kit #over.menu .box h1 { margin-top: 8px; } .kit #right { top: 80px; } }
-/* уцелевший лес под счётчиком орков */
-.kit #right { align-items: flex-start; } .kit .col { display: grid; gap: 26px; } .kit #forest { position: relative; width: 190px; font-size: 0; } .kit #forest div { position: relative; isolation: isolate; height: 22px; } .kit #forest i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(#a6ff5c, #38a516); transition: width .3s; } .kit #forest.low i { background: linear-gradient(#ffb03d, #e2461a); } .kit #forest b { position: absolute; inset: 0; z-index: 3; text-align: center; font-size: 15px; line-height: 22px; } .kit #forest.fire b { color: #ffd76a; }
-.kit #gm, .kit #pause { margin-top: -8px; } .kit #toast { max-width: 90vw; text-align: center; }
-@media (max-width: 680px) { .kit #forest { width: 150px; } .kit #forest b { font-size: 14px; } .kit #mid { top: 190px; } .kit #bossbar { top: 288px; } }
-
+@media (max-width: 680px) { .kit #over.menu .box h1 { margin-top: 8px; }  }
+.kit #toast { max-width: 90vw; text-align: center; }
 /* сюжетный забег внутри «Песни»: изумрудов нет, а в первом бою нет и пожара */
-.calm #forest, .tale #gm { display: none; }
-/* капкан: полоса замка — ледяная, на круглой кнопке — картинка разряда */
- .trapm #swap { background-size: cover; background-position: 50%; } .kit.trapm #bossbar i { background: linear-gradient(#d9f7ff, #5cc3f2 55%, #2b86c9); } .trapm canvas { cursor: crosshair; } .trapm #toast { top: auto; bottom: 12%; width: max-content; max-width: min(560px, 62vw); }
-.kit.trapm #bossbar { margin-top: 34px; }
-/* погоня: здоровья, уровня и счёта орков нет; полоса пути и подпись — внизу слева, чтобы не закрывать великана */
-.runm #kills, .runm #xp, .runm #streak, .runm #time { display: none; } .runm #swap { background-size: cover; background-position: 50%; }
-.kit.runm #mid { top: auto; bottom: max(74px, calc(env(safe-area-inset-bottom) + 60px)); left: 26px; transform: none; text-align: left; } .kit.runm #wave { margin: 0; font-size: 20px; }
-.kit.runm #bossbar { top: auto; bottom: max(24px, env(safe-area-inset-bottom)); left: 40px; margin: 0; transform: none; width: min(420px, 50vw); } .kit.runm #bossbar i { background: linear-gradient(#ffe9a8, #ffc24a 55%, #c97f1d); }
+.trapm canvas { cursor: crosshair; } .trapm #toast { top: auto; bottom: 12%; width: max-content; max-width: min(560px, 62vw); }
 .runm #toast { top: auto; bottom: 122px; left: 22px; transform: none; max-width: min(400px, 58vw); text-align: left; } .runm #big { top: 58%; }
 @media (max-width: 680px) { .runm #toast { top: 12px; bottom: auto; max-width: 66vw; font-size: 15px; } }
-
 /* первый экран: за что платят */
 .pays { list-style: none; margin: 10px auto; padding: 0; max-width: 680px; text-align: left; } .pays li { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #0b1836d9; margin: 6px 0; } .pays img { width: 56px; height: 56px; object-fit: contain; border-radius: 8px; } .pays div b { display: block; font-size: 19px; } .pays div span { font: 15px/1.35 system-ui, sans-serif; } .pays em { font-style: normal; white-space: nowrap; } .pays .em img { width: 22px; height: 22px; }
 .pay p { max-width: 680px; margin-left: auto; margin-right: auto; }
 @media (max-width: 680px) { .pays li { grid-template-columns: 42px 1fr; } .pays img { width: 42px; height: 42px; } .pays em { grid-column: 2; } }
 .kit #over.menu.pay .box h1 { margin-top: 0; }
-
-/* здоровье висит над тем, кто в бою */
-#hh { position: absolute; left: 0; top: 0; display: flex; align-items: center; opacity: 0; will-change: transform; z-index: 1; } #hh.on { opacity: 1; }
-#hh div { position: relative; width: 118px; height: 17px; border-radius: 9px; background: #0a0f1c; box-shadow: 0 0 0 2px #0a0f1c, 0 0 0 4px var(--gold), 0 3px 8px #000c; } #hh i { display: block; height: 100%; border-radius: 8px; background: var(--fill); transition: width .15s; } #hh span { position: absolute; inset: 0; text-align: center; font-size: 14px; line-height: 17px; }
-#hh.low i { background: linear-gradient(#ff9a7e, #dc3b36 55%, #a4202c); } #hh.low div { animation: hurt .7s infinite alternate; } @keyframes hurt { to { box-shadow: 0 0 0 2px #0a0f1c, 0 0 0 4px #ff6a5a, 0 0 18px 6px #ff3b2ecc; } }
-/* веер: умения того, кто в бою, дугой вокруг кнопки смены; общие улучшения — вторым рядом мельче */
-.kit #swap { bottom: max(76px, calc(env(safe-area-inset-bottom) + 48px)); } .kit #sup { right: 276px; bottom: 74px; }
-#fan { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; } #fan div { --a: calc(212deg + var(--i) * 30deg); position: absolute; left: calc(cos(var(--a)) * var(--r) - 25px); top: calc(sin(var(--a)) * var(--r) - 25px); width: 50px; height: 50px; --r: 142px; } #fan .krista { --c: #8fe0ff; } #fan .lars { --c: #ffd76a; } #fan .both { --a: calc(212deg + var(--i) * 24deg); --c: #b9f0c4; --r: 214px; scale: .74; }
-#fan img { display: block; width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 0 0 2px #0a0f1c, 0 0 0 4px var(--c), 0 0 14px var(--c); } #fan em { position: absolute; right: -9px; bottom: -9px; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 12px; background: #0a0f1c; box-shadow: 0 0 0 2px var(--c); font-style: normal; font-size: 15px; color: #fff; }
-#fan .in { animation: fan .28s backwards; } @keyframes fan { from { opacity: 0; transform: translate(calc(cos(var(--a)) * -60px), calc(sin(var(--a)) * -60px)) scale(.4); } } #fan .new { animation: grew .9s; z-index: 2; } @keyframes grew { 25% { transform: scale(1.7); filter: brightness(1.7); } }
-.trapm #fan, .runm #fan, .trapm #lv, .runm #lv, .runm #hh { display: none; }
+@keyframes grew { 25% { transform: scale(1.7); filter: brightness(1.7); } }
 .kit #nudge, .kit #teach { bottom: 372px; }
-/* уровень, орки и лес — слева сверху */
-.kit .col { position: fixed; left: 46px; top: 34px; } .kit #lv { justify-self: start; margin: 0 0 -2px -20px; padding: 4px 14px 5px; border-radius: 12px; background: var(--panel); box-shadow: 0 0 0 2px #0008, 0 0 0 4px var(--gold); font-size: 18px; line-height: 1.2; }
 @media (max-width: 1180px) { .kit #nudge, .kit #teach { bottom: 290px; } }
-@media (max-height: 480px) { .kit #swap, .kit #sup { zoom: .66; } .kit #nudge, .kit #teach { bottom: 246px; } .kit #teach { right: 200px; bottom: 24px; } .kit #streak { top: 19%; } .kit #streak b { font-size: 44px; } .kit #mid { top: 36px; } .kit #bossbar { top: 118px; } }
-@media (max-width: 680px) { .kit #swap, .kit #sup { zoom: .68; } .kit #sup { right: 226px; } .kit #nudge, .kit #teach { bottom: 256px; } .kit .col { left: 40px; top: 36px; } .kit #mid { top: 60px; } .kit #right { top: 80px; } }
-/* телефон стоя: суперумение над кнопкой смены, веер слева от неё и прижат к углу; сверху строка «уровень, время, пауза», под ней орки и лес во всю ширину */
+@media (max-height: 480px) {  .kit #nudge, .kit #teach { bottom: 246px; } .kit #teach { right: 200px; bottom: 24px; }     }
+@media (max-width: 680px) {   .kit #nudge, .kit #teach { bottom: 256px; }    }
 @media (max-width: 680px) and (orientation: portrait) {
-  .kit #sup { right: 78px; bottom: 238px; } #fan div { --a: calc(160deg + var(--i) * 35deg); } #fan .both { --a: calc(168deg + var(--i) * 21deg); }
-  .kit .col { display: block; zoom: 1.786; left: 0; right: 0; top: 0; } .kit #lv { position: absolute; left: 14px; top: 20px; margin: 0; font-size: 13px; padding: 3px 9px 4px; } /* 1.786 снимает общий масштаб .56 */
-  .kit #kills, .kit #forest { position: absolute; top: 92px; width: calc(50% - 42px); } .kit #kills { left: 26px; } .kit #forest { right: 26px; } .kit #kills div, .kit #forest div { height: 18px; } .kit #kills b, .kit #forest b { font-size: 13px; line-height: 18px; }
-  .kit #mid { top: 40px; } .kit #right { top: 54px; } .kit #bossbar { top: 236px; } .kit #toast { top: auto; bottom: 250px; width: max-content; max-width: 86vw; font-size: 15px; } .kit.trapm #toast { bottom: 190px; } .kit.runm #toast { top: 12px; bottom: auto; max-width: 66vw; } .kit #teach { bottom: 166px; padding: 12px 16px; font-size: 16px; } .kit #streak { top: 23%; right: 16px; font-size: 13px; } .kit #streak b { font-size: 40px; } #hh div { width: 96px; height: 15px; } #hh span { font-size: 13px; line-height: 15px; }
+    /* 1.786 снимает общий масштаб .56 */
+     .kit #toast { top: auto; bottom: 250px; width: max-content; max-width: 86vw; font-size: 15px; } .kit.trapm #toast { bottom: 190px; } .kit.runm #toast { top: 12px; bottom: auto; max-width: 66vw; } .kit #teach { bottom: 166px; padding: 12px 16px; font-size: 16px; }    
 }
-@media (prefers-reduced-motion: reduce) { #hh.low div, #fan div { animation: none; } }
+
+/* ===== Экран боя: на нём только то, что нужно для решения. Сверху цели, слева уровень и умения, справа внизу две кнопки, здоровье над головами ===== */
+body { --dark: #10131f; --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); }
+#xp { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: #10131fc0; } #xp i { display: block; height: 100%; width: 0; background: linear-gradient(#ffc04a, #f08a1c); transition: width .15s; }
+/* цели: орки, время, лес */
+#top { position: absolute; left: 50%; top: calc(5px + var(--sat)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+#mid { display: flex; align-items: flex-start; filter: drop-shadow(0 3px 5px #0007); line-height: 1; white-space: nowrap; }
+#kills, #forest { width: 112px; height: 46px; display: grid; place-content: center; justify-items: center; } #kills b, #forest b { font-size: 24px; font-variant-numeric: tabular-nums; } #kills small, #forest small { margin-top: 3px; font-size: 12px; }
+#kills { margin-right: -1px; padding-left: 10px; background: linear-gradient(#4aa3e8, #2b74c4); clip-path: polygon(0 0, 100% 0, 100% 100%, 16% 100%); }
+#forest { margin-left: -1px; padding-right: 10px; background: linear-gradient(#58b04b, #2f8229); clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); } #forest.fire { background: linear-gradient(#f0912f, #c4511a); } #forest.low { background: linear-gradient(#ea5a48, #b32a26); }
+#time { min-width: 142px; height: 58px; padding: 0 26px; display: grid; place-content: center; text-align: center; font-size: 30px; font-variant-numeric: tabular-nums; background: #10131ff0; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%); } #time.boss { font-size: 18px; }
+#wave { margin-top: 7px; font-size: 16px; } #wave:empty { display: none; }
+#bossbar { display: none; width: min(420px, 62vw); height: 16px; margin-top: 8px; padding: 2px; background: #10131fe0; } #bossbar i { display: block; height: 100%; background: linear-gradient(#ff6a60, #d8352f); transition: width .15s; }
+/* уровень, изумруды и умения, которые срабатывают сами */
+#left { position: absolute; left: calc(16px + var(--sal)); top: calc(16px + var(--sat)); } #stat { display: inline-flex; align-items: center; gap: 12px; padding: 4px 14px; border-radius: 18px; background: #10131fb8; font-size: 17px; } #gm { display: flex; align-items: center; gap: 5px; font-size: 19px; } #gm img { width: 26px; height: 26px; }
+#fan { display: flex; flex-wrap: wrap; gap: 9px; margin: 11px 0 0 2px; max-width: 420px; } #fan div { position: relative; width: 34px; height: 34px; } #fan img { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 2px var(--dark), 0 0 0 3px #fffa; } #fan em { position: absolute; right: -5px; bottom: -5px; min-width: 17px; padding: 1px 4px; border-radius: 8px; background: var(--dark); font-style: normal; font-size: 12px; line-height: 15px; text-align: center; }
+#fan .new { animation: grew .9s; z-index: 2; } @keyframes grew { 25% { transform: scale(1.9); filter: brightness(1.6); } }
+#pause { pointer-events: auto; position: absolute; z-index: 5; right: calc(16px + var(--sar)); top: calc(14px + var(--sat)); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #10131fd0; } #pause::after { content: ""; display: block; width: 5px; height: 16px; margin: auto; border: solid #fff; border-width: 0 4px; }
+/* здоровье над героем и здоровяками */
+#hh, #foes div { position: absolute; left: 0; top: 0; width: 96px; height: 12px; padding: 2px; background: #10131fe0; opacity: 0; will-change: transform; } #hh.on, #foes .on { opacity: 1; } #hh i, #foes i { display: block; height: 100%; } #hh i { background: linear-gradient(#7df0a0, #3dbb68); transition: width .15s; } #foes i { background: linear-gradient(#ff6a60, #d8352f); } #foes div { width: 110px; }
+#hh.low { animation: hurt .7s infinite alternate; } #hh.low i { background: linear-gradient(#ff9a7e, #dc3b36); } @keyframes hurt { to { box-shadow: 0 0 0 2px #ff6a5a, 0 0 18px 6px #ff3b2ecc; } }
+/* кнопка смены: портрет, вокруг него кольцо удара — лёд Кристы или молния Ларса. --p: сколько процентов накоплено */
+#swap, #sup { pointer-events: auto; position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; text-shadow: 0 2px 4px #000; }
+#swap { --z: 136px; right: calc(28px + var(--sar)); bottom: calc(34px + var(--sab)); width: var(--z); height: var(--z); } #swap::before { content: ""; position: absolute; inset: 4.5%; border-radius: 50%; background: #2a3550; box-shadow: inset 0 0 0 calc(var(--z) * .02) #0d1322, 0 0 0 calc(var(--z) * .02) #0d1322, 0 5px 14px #000a; }
+#swap i { position: absolute; inset: 13%; border-radius: 50%; background: #14306e no-repeat 50% 4% / 175%; box-shadow: 0 0 0 calc(var(--z) * .02) #0d1322; filter: brightness(.6) saturate(.7); transition: filter .2s; } #swap.ready i, .runm #swap i { filter: none; } #swap.pic i { background-size: cover; background-position: 50%; }
+#swap s { position: absolute; inset: -10%; background: center / 100% no-repeat; -webkit-mask: conic-gradient(#000 calc(var(--p) * 1%), #0000 0); mask: conic-gradient(#000 calc(var(--p) * 1%), #0000 0); } #swap.ready s { -webkit-mask: none; mask: none; } #swap.ice s { background-image: var(--ice1); } #swap.bolt s { background-image: var(--b1); animation: zap .36s steps(1) infinite; } @keyframes zap { 0% { background-image: var(--b1); } 33% { background-image: var(--b2); } 66% { background-image: var(--b3); } }
+#swap u { position: absolute; inset: 0; transform: rotate(calc(var(--p) * 3.6deg)); } #swap u::after { content: ""; position: absolute; left: 50%; top: 7.5%; width: 26%; height: 26%; margin: -13%; border-radius: 50%; background: radial-gradient(#fff 22%, var(--c) 34%, transparent 70%); } #swap.ready u, .runm #swap u, .runm #swap s { display: none; }
+#swap em { position: absolute; inset: -26%; border-radius: 50%; background: radial-gradient(closest-side, transparent 64%, var(--c) 68%, transparent 100%); opacity: 0; pointer-events: none; } #swap.ready em { animation: rdy .8s infinite alternate; } @keyframes rdy { from { opacity: .3; } to { opacity: .85; } } #swap.ready s { animation-name: pop1, zap; animation-duration: .35s, .36s; animation-timing-function: ease-out, steps(1); animation-iteration-count: 1, infinite; } #swap.ready.ice s { animation: pop1 .35s ease-out; } @keyframes pop1 { 0% { transform: scale(1.22); filter: brightness(2); } }
+#swap b { position: absolute; left: 0; right: 0; bottom: 13%; font-size: 17px; } #swap kbd, #sup kbd { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); padding: 2px 9px; border-radius: 6px; background: #fff; color: #1b2430; font: inherit; font-size: 13px; text-shadow: none; z-index: 1; } #swap:active, #sup:active { transform: scale(.95); }
+#sup { display: none; right: calc(192px + var(--sar)); bottom: calc(34px + var(--sab)); width: 84px; height: 84px; background-size: cover; background-position: 50%; box-shadow: 0 0 0 2px var(--dark), 0 0 0 5px #ffc53d, 0 0 20px 4px #ffc53d88; } #sup.run { filter: brightness(1.25); } #sup u { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#050a12d9 calc(var(--p) * 1%), transparent 0); }
+@media (pointer: coarse) { #swap kbd, #sup kbd { display: none; } }
+.kit #nudge, .kit #teach { bottom: calc(206px + var(--sab)); } .tut #swap { z-index: 3; box-shadow: 0 0 60px 30px var(--c), 0 0 0 200vmax #040a128c; }
+/* бой внутри «Песни»: изумрудов нет, в первом бою нет пожара; в капкане и погоне нет счёта, уровня и умений */
+.calm #forest, .tale #gm, .trapm #left, .runm #left, .trapm #kills, .trapm #forest, .runm #mid, .runm #xp, .runm #hh { display: none; }
+.trapm #bossbar i { background: linear-gradient(#d9f7ff, #5cc3f2 55%, #2b86c9); } .runm #bossbar i { background: linear-gradient(#ffe9a8, #ffc24a 55%, #c97f1d); }
+.runm #top { left: calc(26px + var(--sal)); top: auto; bottom: calc(26px + var(--sab)); transform: none; align-items: flex-start; } .runm #wave { font-size: 19px; } .runm #bossbar { width: min(420px, 50vw); }
+/* телефон: кнопки под большой палец, цели мельче */
+@media (max-width: 680px), (max-height: 480px) {
+  #kills, #forest { width: 80px; height: 38px; } #kills b, #forest b { font-size: 19px; } #kills small, #forest small { margin-top: 1px; } #time { min-width: 104px; height: 46px; padding: 0 18px; font-size: 24px; } #time.boss { font-size: 14px; } #wave { font-size: 14px; } #bossbar { height: 13px; }
+  #left { left: calc(10px + var(--sal)); top: calc(12px + var(--sat)); } #stat { font-size: 14px; padding: 3px 11px; gap: 9px; } #gm { font-size: 16px; } #gm img { width: 21px; height: 21px; } #fan { gap: 8px; margin-top: 8px; max-width: 232px; } #fan div { width: 25px; height: 25px; } #pause { width: 38px; height: 38px; right: calc(10px + var(--sar)); top: calc(11px + var(--sat)); }
+  #hh { width: 68px; height: 9px; } #foes div { width: 72px; height: 9px; } #swap { --z: 94px; right: calc(17px + var(--sar)); bottom: calc(20px + var(--sab)); } #swap b { font-size: 14px; } #sup { right: calc(126px + var(--sar)); bottom: calc(20px + var(--sab)); width: 58px; height: 58px; }
+  .kit #nudge, .kit #teach { right: calc(14px + var(--sar)); bottom: calc(138px + var(--sab)); } .kit #teach { padding: 12px 16px; font-size: 16px; }
+}
+@media (max-width: 680px) and (orientation: portrait) { #left { top: calc(62px + var(--sat)); } #fan { max-width: 360px; } #bossbar { width: 48vw; } #time.boss { max-width: 118px; white-space: normal; padding: 0 14px; } .kit #toast { top: auto; bottom: 160px; width: max-content; max-width: 86vw; font-size: 15px; } .kit.runm #toast { top: 60px; bottom: auto; max-width: 86vw; } }
+@media (prefers-reduced-motion: reduce) { #hh.low, #fan div, #swap s, #swap em { animation: none !important; } #swap.ready em { opacity: .6; } }

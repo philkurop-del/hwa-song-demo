@@ -122,8 +122,15 @@
     /** Основание с замком и цепь к вбитому колу */
     base: (s) => { s.box(-1.12, 0, -0.1, 1.12, 0.09, 0.1, 'steel'); s.box(-0.1, 0, -0.75, 0.1, 0.07, 0.75, 'steel'); for (const e of [-1, 1]) { s.box(e * 1 - 0.17, 0, -0.2, e * 1 + 0.17, 0.26, 0.2, 'iron'); s.lathe([[0.26, 0.09], [0.32, 0.06], [0.33, 0.001]], 'rust', 6, e, 0); } s.box(1.02, 0.02, 0.18, 1.42, 0.4, 0.5, 'gold'); s.box(1.16, 0.14, 0.5, 1.28, 0.3, 0.53, 'dark'); for (let i = 0; i < 9; i++) { const k = i / 8, x = -1.2 - k * 1.5, z = 0.1 + k * 0.9 + Math.sin(k * 6) * 0.15; if (i % 2) s.box(x - 0.12, 0.02, z - 0.05, x + 0.12, 0.1, z + 0.05, 'iron'); else s.box(x - 0.09, 0.01, z - 0.08, x + 0.09, 0.07, z + 0.08, 'steel'); } s.lathe([[0, 0.14], [0.55, 0.12], [0.6, 0.2], [0.68, 0.18], [0.7, 0.001]], ['bark', 'steel', 'steel', 'steel'], 7, -2.78, 1.05); },
   };
+  /** Дышло и оси орочьей телеги: перёд — к +z, сама телега и колёса — модели из prop3d.py */
+  STILL.shafts = (s) => { s.box(-0.1, 0.92, 2.2, 0.1, 1.12, 4.75, 'bark'); s.box(-1.45, 1.02, 4.45, 1.45, 1.2, 4.63, 'bark2'); for (const x of [-1.45, -0.12, 1.33]) s.box(x, 0.98, 4.41, x + 0.14, 1.24, 4.67, 'steel'); for (const z of [-1.45, 1.45]) { s.box(-1.62, 0.72, z - 0.11, 1.62, 0.94, z + 0.11, 'bark2'); } s.box(-0.2, 0.86, 1.4, 0.2, 1.16, 2.4, 'steel'); };
   /** Огни лагеря: угол, расстояние от середины, 1 — костёр, 0 — жаровня */
   const FIRES = [[2.05, 9.6, 1], [-1.62, 10.6, 0], [-0.68, 9.3, 0], [0.86, 9.1, 0], [-3.05, 9.2, 0]];
+  /** Вещь с раскраской: prop3d.py → <имя>.mesh.json, .mesh.bin, .tex.webp */
+  async function thing(name) {
+    const [J, B, im] = await Promise.all([fetch(name + '.mesh.json').then((r) => r.json()), fetch(name + '.mesh.bin').then((r) => r.arrayBuffer()), (async () => { const i = new Image(); i.src = name + '.tex.webp'; await i.decode(); return i; })()]), small = J.nv < 65536;
+    WPN[name] = { tex: texture(im), vao: mesh(new Uint8Array(B, 0, J.nv * 32), small ? new Uint16Array(B, J.nv * 32, J.ni) : new Uint32Array(B, J.nv * 32, J.ni)), ni: J.ni, it: small ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT };
+  }
   function still(key, kind, arg) { const s = solid(); STILL[kind](s, arg); WPN[key] = { vao: mesh(pack(s.T, 0, (p) => p)), n: s.T.length * 3 }; }
   /** Поставить вещь: a — поворот вокруг вертикали, tilt — наклон вокруг своей оси X */
   function place(key, x, y, z, a, size, tint, tilt = 0) {
@@ -154,7 +161,7 @@ void main() { if (T.a < 1. && X.y < .5) { float h = fract(52.9829189 * fract(dot
     palTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, palTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TW, TH, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     const px = new Uint8Array(128); COL.forEach(([, c, e], i) => px.set([1, 3, 5].map((j) => parseInt(c.slice(j, j + 2), 16)).concat(e ? 0 : 255), i * 4));
     colTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, colTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 32, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    await Promise.all(names.map(model)); dynVao = mesh(new Uint8Array(32 * 3000), null, gl.DYNAMIC_DRAW);
+    await Promise.all([...names.map(model), ...['cart', 'wheel'].map(thing)]); dynVao = mesh(new Uint8Array(32 * 3000), null, gl.DYNAMIC_DRAW);
     forge('club', 'orc', 'club', 1.05); forge('axe', 'orc', 'axe', 1.05); forge('cleaver', 'orc', 'cleaver', 1.05); forge('dagger', 'runner', 'dagger', 1.05); forge('hatchet', 'runner', 'hatchet', 1.15); forge('hammer', "brute", "hammer", 0.92); forge('staff', 'shaman', 'staff', 1); forge('flail', 'krista', 'flail', 1); forge('bolt', 'lars', 'bolt', 1);
   }
 

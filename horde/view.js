@@ -171,6 +171,7 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     }
     for (const l of S.lanes) { const k = 1 - l.t / l.max; strip(l.x, l.z, l.dx, l.dz, l.len, l.w, [1, 0.25, 0.12], 0.22 + 0.1 * Math.sin(vt * 30)); strip(l.x, l.z, l.dx, l.dz, l.len * k, l.w, [1, 0.35, 0.15], 0.4); }
     for (const q of S.chests) { const y = Math.max(0, 1 - q.t * 2) ** 2 * 3; flat('glow', q.x, q.z, 2.6 + Math.sin(vt * 4) * 0.3, [1, 0.75, 0.25], 0.75, 1); flat('shadow', q.x, q.z, 1.1, one, 0.8); list.push([q.z, 4, q, y]); }
+    if (S.van) caravan(dt); if (!S.run) fly(dt);
     for (const e of S.E) { list.push([e.z, 1, e]); flat('shadow', e.x, e.z, e.size * 0.34, one, 0.75); if (e.type === 'boss' || e.type === 'brute') flat('ring', e.x, e.z, e.size * 0.36, e.type === 'boss' ? [0.6, 1, 0.2] : [1, 0.4, 0.25], 0.6, 0.6); }
     for (const e of dead) list.push([e.z, 2, e]);
     const tw = [['krista', S.act === 'krista' ? h : S.mate], ['lars', S.act === 'lars' ? h : S.mate]];
@@ -193,9 +194,9 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
         if (R.stuck > 0.2) for (let i = 0; i < 5; i++) late.push([g.x + Math.cos(vt * 4 + i * 1.26) * 2, GS * 0.99 + Math.sin(vt * 3 + i) * 0.2, g.z + Math.sin(vt * 4 + i * 1.26) * 1.1, 0.45, [1, 0.9, 0.3], 1]); }
       else if (it[1] === 4) stand('l_chest', it[2].x, it[3], it[2].z, 2.6, one, 1, 0, false);
       else if (it[1] === 1) {
-        const e = it[2], fz = e.frozen > 0, name = WHO[e.type], melt = fz && e.frozen < 0.6 ? Math.sin(vt * 50) * 0.05 : 0, d = e.aim || (e.st ? [e.dx, e.dz] : null), l = gait(e, name, e.size, d ? Math.atan2(d[0], d[1]) : Math.atan2(h.x - e.x, h.z - e.z), fz ? 0 : dt), close = Math.hypot(h.x - e.x, h.z - e.z) < e.r + 1.2;
+        const e = it[2], fz = e.frozen > 0, name = WHO[e.type], melt = fz && e.frozen < 0.6 ? Math.sin(vt * 50) * 0.05 : 0, road = e.van && e.van === S.van && (e.pull || !S.van.alarm), d = road ? [S.van.dx, S.van.dz] : e.aim || (e.st ? [e.dx, e.dz] : null), l = gait(e, name, e.size, d ? Math.atan2(d[0], d[1]) : Math.atan2(h.x - e.x, h.z - e.z), fz ? 0 : dt), close = !road && Math.hypot(h.x - e.x, h.z - e.z) < e.r + 1.2;
         if (!fz) { const aim = e.st === 'aim' || e.st === 'dash' || e.aim, stun = e.st && !aim; if (aim) l.at = Math.min(0.32, Math.max(0, l.at > 0.32 ? 0 : l.at) + dt * 1.2); else if (stun) l.at = Math.min(0.7, Math.max(l.at, 0.36) + dt * 2); else if (l.at >= 0) { l.at += dt * (e.type === 'brute' ? 1 : 1.5); if (l.at >= 1) l.at = close ? 0 : -1; } else if (close) l.at = 0; if (stun) for (let i = 0; i < 3; i++) late.push([e.x + Math.cos(vt * 5 + i * 2.1) * 0.9, e.size * 0.95, e.z + Math.sin(vt * 5 + i * 2.1) * 0.5, 0.22, [1, 0.9, 0.3], 1]); }
-        if (seen(e.x, e.z)) { const id = R3.add(name, l, e.x + melt, 0, e.z, l.a, e.size, lit(e.x, e.z).map((q, i) => q * SKIN[e.type][i]), 1, e.flash > 0 ? 0.4 : fz ? -0.82 : e.chill ? -0.35 : 0, arms(e)); if (e.type === 'boss') late.push([...R3.hand(id, 'shaman', 0.6), 0.9 + Math.sin(vt * 6) * 0.12, [0.4, 1, 0.15], 0.8]); }
+        if (seen(e.x, e.z)) { const id = R3.add(name, l, e.x + melt, 0, e.z, l.a, e.size, lit(e.x, e.z).map((q, i) => q * SKIN[e.type][i]), 1, e.flash > 0 ? 0.4 : fz ? -0.82 : e.chill ? -0.35 : 0, road && e.pull ? null : arms(e)); if (e.type === 'boss') late.push([...R3.hand(id, 'shaman', 0.6), 0.9 + Math.sin(vt * 6) * 0.12, [0.4, 1, 0.15], 0.8]); }
         if (e.wet > 0 && !fz && hash(e.id, Math.floor(vt * 6)) < 0.25) late.push([e.x + hash(e.id, vt) - 0.5, 0.3 + hash(vt, e.id), e.z, 0.1, [0.4, 0.8, 1], 0.9]);
       } else if (it[1] === 2) { const e = it[2], t = e.dt / DIE, l = LOOK.get(e.src) || gait(e, WHO[e.type], e.size, 0, 0), k = Math.min(1, t * 1.9); if (seen(e.x, e.z)) R3.add(WHO[e.type], l, e.x + e.kx * Math.min(1, t * 2), 0, e.z + e.kz * Math.min(1, t * 2), l.a, e.size, lit(e.x, e.z).map((q, i) => q * SKIN[e.type][i]), Math.min(1, (1 - t) * 2.5), e.dt < 0.08 ? 0.4 : 0, arms(e), Math.pow(k, 1.6)); }
       else { const w = it[2], p = it[3], act = w === S.act, hu = act && S.hurtT > 0.2, s = ACT[w], sz = (act ? 2.75 : 2.55) * (S.run ? 1.2 : 1), T0 = s.f ? 0.8 : 0.52, l = gait(p, w, sz, s.t < T0 && (s.f || p.move < 0.2) ? s.a : undefined, dt);
@@ -212,6 +213,25 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     for (const p of parts) ball(p.n, p.x, p.y, p.z, p.r * (p.n === 'shard' ? 1 : 1 - p.t / p.d), p.c, Math.min(1, 2 - 2 * p.t / p.d), p.n === 'shard' ? 0 : 1, p.rot);
     flush(); draw2(dt);
   }
+  // ---------- орочий караван ----------
+  const CART = 5, WR = 0.86, GOLD = [1, 0.75, 0.25];
+  function caravan(dt) {
+    if (!R3.has('shafts')) R3.still('shafts', 'shafts'); const v = S.van, a = Math.atan2(v.dx, v.dz), one = [1, 1, 1], c = lit(v.x, v.z).map((q) => Math.max(0.85, q) * 1.35), go = Math.min(1, v.v / 2), wet = H.inWater(S, v.x, v.z);
+    const y = (wet ? -0.18 : 0) + Math.abs(Math.sin(v.roll * 2.3)) * 0.07 * go, tip = Math.sin(v.roll * 1.7) * 0.025 * go, at = (f, r) => [v.x + v.dx * f + v.dz * r, v.z + v.dz * f - v.dx * r];
+    for (const f of [-1.5, 0, 1.5]) { const [x, z] = at(f, 0); flat('shadow', x, z, 2.1, one, 0.6); }
+    R3.place('cart', v.x, y + 0.8, v.z, a, CART, c, tip); R3.place('shafts', v.x, y, v.z, a, 1, c, tip);
+    for (const f of [-1.45, 1.45]) for (const r of [-1, 1]) { const [x, z] = at(f, r * 1.62); R3.place('wheel', x, WR + (wet ? -0.18 : 0), z, r > 0 ? a : a + Math.PI, WR * 2, c, r > 0 ? v.roll / WR : -v.roll / WR); }
+    if (v.stop) { const k = 1 + Math.sin(vt * 5) * 0.06; flat('ring', v.x, v.z, 3.5 * k, GOLD, 0.95, 1); flat('glow', v.x, v.z, 4.6 * k, GOLD, 0.6, 1); }
+    else for (const e of v.pull) if (e.hp > 0) flat('ring', e.x, e.z, 1.05 + Math.sin(vt * 6) * 0.08, GOLD, 0.95, 1);
+    if (dt > 0 && v.v > 0.5 && Math.random() < 0.5) { const [x, z] = at(-1.6, Math.random() < 0.5 ? 1.5 : -1.5); puff(x, 0.1, z, wet ? [0.5, 0.8, 1] : [0.32, 0.26, 0.18], 1, 1.4); }
+  }
+  /** Телега разлетается: колёса катятся в стороны, доски и монеты летят вверх */
+  function wreck(e) {
+    shake = 1; flashL = 0.4; big('Караван ваш!', '#ffd76a'); snd('block', 1, 0, 0.6); snd('win', 0.6, 0, 1.2); puff(e.x, 1.2, e.z, [0.55, 0.36, 0.2], 34, 8); puff(e.x, 1.6, e.z, [1, 0.8, 0.25], 40, 9);
+    rings.push({ x: e.x, z: e.z, r: 8, c: [1, 0.8, 0.3], t: 0, d: 0.6 }); for (let i = 0; i < 4; i++) { const q = e.a + 0.8 + i * 1.57; flying.push({ n: 'wheel', x: e.x + Math.sin(q), y: 1, z: e.z + Math.cos(q), vx: Math.sin(q) * 6, vy: 6 + Math.random() * 4, vz: Math.cos(q) * 6, a: Math.random() * 6, b: q, w: 9, s: WR * 2, t: 0, d: 1.9 }); }
+  }
+  /** Обломки в полёте */
+  function fly(dt) { for (const q of flying) { q.t += dt; q.vy -= 16 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < 0.35) { q.y = 0.35; q.vy *= -0.35; q.vx *= 0.6; q.vz *= 0.6; q.w *= 0.5; } q.a += q.w * dt; R3.place(q.n, q.x, q.y, q.z, q.b, q.s, lit(q.x, q.z).map((c) => c * 1.2), q.a); } keep(flying); }
   // ---------- погоня: препятствия, великан, глыбы, расщелина ----------
   let gAt = -1, gPh = 0; const CLIFF = [[-4.7, 0, 7.4], [4.8, 0.1, 7.6], [-9.2, -0.8, 8.6], [9.4, -0.6, 8.4], [-14, -1.2, 7.6], [14.2, -1, 7.8], [-19, -0.6, 8], [19, -0.8, 8], [-3.1, 0.9, 2.6], [3.2, 1, 2.8], [-7, 1.6, 3.4], [7.3, 1.7, 3.2]]; // скалы: сдвиг от середины, глубина, размер
   function chase(dt, list, late) {
@@ -232,7 +252,7 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     if (dt > 0 && !S.done) for (const p of [h, S.mate]) if (!p.y && Math.random() < 0.35) puff(p.x, 0.1, p.z - 0.3, [0.32, 0.26, 0.18], 1, 1.4);
     for (const q of R.rocks) { const e = q.max - q.t, k = Math.max(0, (e - 0.42) / (q.max - 0.42)), near = 1 - q.t / q.max; flat('shadow', q.x, q.z, 0.5 + near * 1.3, one, 0.9); flat('ring', q.x, q.z, 1.75, [1, 0.25, 0.12], 0.55 + 0.35 * Math.sin(vt * 28), 1); flat('glow', q.x, q.z, 1.7 * near, [1, 0.25, 0.1], 0.45, 1);
       if (!q.from && e > 0.42) q.from = [g.x + 2, GS * 0.85, g.z + 1.2]; if (q.from) { const [x, y, z] = q.from; R3.place('rboulder', x + (q.x - x) * k, y + (0.6 - y) * k + Math.sin(k * 3.14) * 4.5, z + (q.z - z) * k, vt * 5, 1.15, L(q.x, q.z, 1.3), vt * 7); } }
-    for (const q of flying) { q.t += dt; q.vy -= 16 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < 0.35) { q.y = 0.35; q.vy *= -0.35; q.vx *= 0.6; q.vz *= 0.6; q.w *= 0.5; } q.a += q.w * dt; R3.place(q.n, q.x, q.y, q.z, q.b, q.s, L(q.x, q.z, 1.2), q.a); } keep(flying);
+    fly(dt);
     if (R.L < h.z + 34) { const x = H.track(R.L); for (const [d, z, s] of CLIFF) list.push([R.L + z, 0, { kind: 'rock', x: x + d, z: R.L + z, size: s, turn: hash(d, s) }, 1]); if (!R.through) flat('glow', x, R.L - 1, 2.6 + Math.sin(vt * 6) * 0.3, [0.4, 0.8, 1], 0.6, 1); }
   }
   // ---------- капкан: лагерь, челюсти, электрический круг, прицел ----------
@@ -253,6 +273,20 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     e.pts.slice(1).forEach(([x, y, z], i) => { for (let j = 0; j < (i ? 1 : 3); j++) { const a = Math.random() * 6.283, r = 0.8 + Math.random() * 1.3; bolts.push({ pts: [[x, y, z], [x + Math.cos(a) * r, 0.05 + Math.random() * y, z + Math.sin(a) * r]], t: 0, d: 0.15, w: 0.5 }); } puff(x, y, z, [0.65, 0.8, 1], i ? 3 : 7, 4.5); flares.push({ x, z, r: i ? 1.8 : 3.2, c: [0.35, 0.55, 1], t: 0, d: 0.22 }); });
     const [x, , z] = e.pts[1]; if (scorch.length < 40) scorch.push({ x, z, r: 0.7 + Math.random() * 0.5, t: 0, d: 7 }); if (Math.hypot(x - p0[0], z - p0[2]) > 1) shake = Math.max(shake, 0.16);
   }
+  // уголок к ближайшему сундуку: ходит по земле вокруг героя, рядом с сундуком гаснет
+  const cImg = new Image(); cImg.src = 'loot_chest.webp'; const vImg = new Image(); vImg.src = 'loot_cart.webp'; let cA = null, cO = 0;
+  function chestArrow(dt) {
+    const h = S.hero, d2 = (q) => (q.x - h.x) ** 2 + (q.z - h.z) ** 2; let q = null; for (const o of S.chests) if (!q || d2(o) < d2(q)) q = o; if (S.van) q = S.van; const im = S.van ? vImg : cImg;
+    const r = Math.max(104, Math.min(160, Math.min(W, HT) * 0.28)), k = Math.max(0.8, r / 160), O = px(pr(h.x, 0, h.z)); let near = true;
+    if (q) {
+      const l = Math.sqrt(d2(q)) || 1, A = px(pr(h.x + (q.x - h.x) / l, 0, h.z + (q.z - h.z) / l)), a = Math.atan2((A[1] - O[1]) / 0.68, A[0] - O[0]), p = pr(q.x, 0, q.z), P = px(p);
+      near = p.d > 1 && Math.hypot(P[0] - O[0], (P[1] - O[1]) / 0.68) < r + 62 * k + Math.max(0, -Math.sin(a)) * 80; cA = cA === null || cO < 0.02 ? a : cA + Math.atan2(Math.sin(a - cA), Math.cos(a - cA)) * Math.min(1, dt * 12);
+    }
+    cO += ((near ? 0 : 1) - cO) * Math.min(1, dt * 9); if (cO < 0.02 || cA === null) return;
+    const lift = Math.max(0, -Math.sin(cA)) * 55 /* вверх — дальше, чтобы не закрывать голову и здоровье */, on = (R) => [O[0] + Math.cos(cA) * R, O[1] + Math.sin(cA) * R * 0.68 - lift], w = (S.van ? 42 : 32) * k, z = 16 * k, c = on(r - (36 + 14 * Math.abs(Math.sin(cA))) * k), t = on(r + Math.sin(vt * 6) * 4 * k);
+    g2.save(); g2.globalAlpha = cO; if (im.complete && im.naturalWidth) g2.drawImage(im, c[0] - w / 2, c[1] - w / 2, w, w * im.naturalHeight / im.naturalWidth);
+    g2.translate(t[0], t[1]); g2.scale(1, 0.72); g2.rotate(cA); g2.beginPath(); g2.moveTo(z, 0); g2.lineTo(-z * 0.75, -z * 0.8); g2.lineTo(-z * 0.35, 0); g2.lineTo(-z * 0.75, z * 0.8); g2.closePath(); g2.lineJoin = 'round'; g2.lineWidth = 3; g2.strokeStyle = '#3a1d00'; g2.stroke(); g2.fillStyle = '#ffe9a0'; g2.fill(); g2.restore();
+  }
   // второй холст: молнии и цифры
   const px = (p) => [(p.x + 1) / 2 * W, (1 - p.y) / 2 * HT];
   function draw2(dt) {
@@ -264,10 +298,11 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     g2.globalCompositeOperation = 'source-over'; g2.textAlign = 'center'; g2.lineWidth = 4; g2.strokeStyle = '#061018';
     for (const n of nums) { n.t += dt; const p = px(pr(n.x, n.y + n.t * 2.2, n.z)); g2.globalAlpha = Math.min(1, 2.4 - n.t * 3.4); if (g2.globalAlpha <= 0) continue; g2.font = `800 ${n.s}px "Trebuchet MS", sans-serif`; g2.strokeText(n.n, p[0], p[1]); g2.fillStyle = n.c; g2.fillText(n.n, p[0], p[1]); }
     g2.globalAlpha = 1;
-    if (mode === 'play') for (const [o, c] of [...S.chests.map((q) => [q, '#ffd76a']), ...S.fires.map((f) => f.p).sort((a, b) => (a.x - S.hero.x) ** 2 + (a.z - S.hero.z) ** 2 - (b.x - S.hero.x) ** 2 - (b.z - S.hero.z) ** 2).slice(0, 1).map((p) => [p, '#ff9a2e']), ...S.E.filter((e) => e.type === 'brute' || e.type === 'boss').map((e) => [e, e.type === 'boss' || e === S.chief ? '#b7f25a' : '#ff7a5c'])]) {
+    if (mode === 'play') for (const [o, c] of [...S.fires.map((f) => f.p).sort((a, b) => (a.x - S.hero.x) ** 2 + (a.z - S.hero.z) ** 2 - (b.x - S.hero.x) ** 2 - (b.z - S.hero.z) ** 2).slice(0, 1).map((p) => [p, '#ff9a2e']), ...S.E.filter((e) => e.type === 'brute' || e.type === 'boss').map((e) => [e, e.type === 'boss' || e === S.chief ? '#b7f25a' : '#ff7a5c'])]) {
       const p = pr(o.x, 1, o.z); let x = p.x, y = p.y; if (p.d < 1) { x = -x; y = -1; } if (Math.abs(x) < 0.95 && Math.abs(y) < 0.92) continue; const m = Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.78), [X, Y] = px({ x: x / m, y: y / m }), a = Math.atan2(-y * HT, x * W);
       g2.save(); g2.translate(X, Y); g2.rotate(a); const s = 1 + Math.sin(vt * 7) * 0.12; g2.scale(s, s); g2.fillStyle = c; g2.strokeStyle = '#07101a'; g2.lineWidth = 5; g2.beginPath(); g2.moveTo(20, 0); g2.lineTo(-12, -15); g2.lineTo(-5, 0); g2.lineTo(-12, 15); g2.closePath(); g2.stroke(); g2.fill(); g2.restore();
     }
+    if (mode === 'play' || mode === 'hold') chestArrow(dt);
     keep(bolts); for (let i = nums.length; i--;) if (nums[i].t > 0.7) nums.splice(i, 1);
   }
   const keep = (a) => { for (let i = a.length; i--;) if (a[i].t >= a[i].d) a.splice(i, 1); };
@@ -322,6 +357,11 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
       case 'gem': GP = vt - GT < 0.5 ? Math.min(1, GP + 0.035) : 0; GT = vt; snd('tap', 0.2, 0.04, 1.2 + GP); puff(S.hero.x, 1.2, S.hero.z, [0.3, 0.7, 1], 1, 1.2); break;
       case 'em': snd('card', 0.5, 0); nums.push({ x: S.hero.x, y: 2.6, z: S.hero.z, n: '+' + e.n, t: 0, s: 26, c: '#7dff8a' }); break;
       case 'magnet': snd('up', 0.5, 0, 1.4); rings.push({ x: S.hero.x, z: S.hero.z, r: 13, c: [0.4, 0.8, 1], t: 0, d: 0.6 }); break;
+      case 'van': big('Орочий караван!', '#ffd76a'); snd('enemy', 0.8, 0, 0.75); snd('card', 0.8, 0, 0.7); setTimeout(() => U.bark('twin', 'van', 'mate'), 900); break;
+      case 'vanAlarm': snd('enemy', 0.6, 0, 1.1); U.bark('orc', 'vanOrc', S.E.find((q) => q.pull)); break;
+      case 'vanStop': big('Телега стоит!', '#ffd76a'); snd('block', 0.7, 0, 0.8); shake = Math.max(shake, 0.4); U.bark('twin', 'vanStop', 'mate'); break;
+      case 'vanLoot': WAIT = { t: 1, got: e.got }; wreck(e); break; // сначала крушение, потом сундук
+      case 'vanGone': U.bark('twin', 'vanGone', 'mate'); break;
       case 'chestNear': U.bark('twin', 'chest', 'mate'); break;
       case 'chest': OPEN = e.got; puff(e.x, 1, e.z, [1, 0.8, 0.3], 24, 5); break;
       case 'ignite': snd('hit', 0.5, 0.2, 0.6); puff(e.x, 1.5, e.z, [1, 0.5, 0.1], 12, 4); U.fireTip(); U.bark('twin', 'ignite', S.act === 'lars' ? 'hero' : 'mate'); break;
@@ -346,9 +386,9 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
       case 'done': setTimeout(end, S.done === 'win' ? 1100 : 700); slow = 0.7; snd(S.done, 0.8, 0); break;
     }
   }
-  let OPEN = null, GP = 0, GT = 0, orcT = 9;
+  let WAIT = null, OPEN = null, GP = 0, GT = 0, orcT = 9;
   const setMode = (m) => { mode = m; if (m === 'pause' || m === 'end' || m === 'menu') hush(); document.body.classList.toggle('fight', m !== 'menu'); };
-  function start(sup, boost, tale) { S = H.create((Date.now() & 0xffffff) + 1, tale); S.sup = sup; if (boost) H.boost(S); cam.tx = cam.tz = undefined; OPEN = null; for (const a of [parts, bolts, nums, dead, rings, flares, scorch, flying]) a.length = 0; gAt = -1; jawK = pulse = 0; inp.fire = false; inp.ax = inp.az = undefined; ptr = null; resize(); inp.swap = inp.sup = false; U.clear(); track('battle'); setMode('play'); if (boost) U.say('Усиление работает: три улучшения и дальний магнит'); }
+  function start(sup, boost, tale) { S = H.create((Date.now() & 0xffffff) + 1, tale); S.sup = sup; if (Q.has('van') && !tale) S.vanT = 3; if (boost) H.boost(S); cam.tx = cam.tz = undefined; OPEN = WAIT = null; for (const a of [parts, bolts, nums, dead, rings, flares, scorch, flying]) a.length = 0; gAt = -1; jawK = pulse = 0; inp.fire = false; inp.ax = inp.az = undefined; ptr = null; resize(); inp.swap = inp.sup = false; U.clear(); track('battle'); setMode('play'); if (boost) U.say('Усиление работает: три улучшения и дальний магнит'); }
   // «Песнь» открывает эту страницу во фрейме с ?tale и ждёт HORDE_TALE: start({ sfx, done(side, итог), ...правила tale из core.js })
   const tale = { ready: false, failed: false, start(o) { VOL = o.sfx ?? 1; VOV = o.voice ?? 1; onDuck = o.duck || null; U.tale({ fire: !!o.fire, scene: o.scene, done: (side, s) => o.done(side, { kills: s.kills, best: s.best, time: s.t, forest: Math.round(H.forest(s) * 100), way: s.run ? Math.round(s.run.k * 100) : 0 }) }); audio(); const { done, sfx, voice: _v, duck: _d, ...rules } = o; start(null, false, rules); U.clear(0); focus(); /* в сюжете первые фразы назначены по времени, паузу в начале не держим */ if (o.scene === 'run') { big('Беги!', '#ff8f78'); U.runTip(); setTimeout(() => U.bark('orc', 'giant', 'giant'), 2600); setTimeout(() => U.bark('twin', S.act === 'lars' ? 'runLars' : 'runKrista', 'mate'), 5200); }
     if (o.scene === 'trap') { U.trapTip(); setTimeout(() => U.bark('twin', S.act === 'lars' ? 'trapLars' : 'trapKrista', 'hero'), 700); setTimeout(() => U.bark('orc', 'trapOrc', S.E[0]), 3200); } if (o.fire) { if (o.duo) big('Вместе!', '#c8f3ff'); setTimeout(() => U.bark('twin', 'after', 'mate'), 1500); } } };
@@ -385,6 +425,7 @@ precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 o; void main(
     if (mode === 'play' && raw < 0.06 && document.hasFocus()) { slowN = raw > 0.021 ? slowN + 1 : Math.max(0, slowN - 0.5); if (slowN > 90 && maxDpr > 0.75) { maxDpr = Math.max(0.75, Math.min(maxDpr, devicePixelRatio || 1) - 0.35); slowN = 0; resize(); } }
     if (mode === 'play') {
       read(); slow = Math.max(0, slow - dt); const run = dt * (slow > 0 ? 0.25 : 1), n = Math.max(1, Math.ceil(run / (1 / 60) - 0.05));
+      if (WAIT && (WAIT.t -= dt) <= 0) { OPEN = WAIT.got; WAIT = null; }
       for (let i = 0; i < n && run > 0; i++) { on(H.step(S, inp, run / n)); inp.swap = inp.sup = false; if (S.done) break; if (OPEN) { const g = OPEN; OPEN = null; U.chest(g); break; } if (S.pending > 0) { U.level(S); break; } if (U.tutor(S)) break; }
       if ((orcT -= dt) <= 0) { orcT = 7 + Math.random() * 6; if (S.run && !S.run.through) U.bark('orc', 'giant', 'giant'); const near = S.E.filter((e) => e.type !== 'boss' && !e.frozen && (e.x - S.hero.x) ** 2 + (e.z - S.hero.z) ** 2 < 90); if (near.length) U.bark('orc', 'orc', near[Math.floor(Math.random() * near.length)]); }
     }
